@@ -1,0 +1,161 @@
+{% extends 'base.html' %}
+
+{% block title %}Payments - RentFlow{% endblock %}
+
+{% block extra_css %}
+<style>
+  .filters {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+  }
+  
+  .filter-btn {
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    text-decoration: none;
+    border: 1px solid var(--border);
+    background: var(--white);
+    color: var(--ink-muted);
+    transition: all 0.2s;
+  }
+  
+  .filter-btn:hover {
+    border-color: var(--green);
+    color: var(--green);
+  }
+  
+  .filter-btn.active {
+    background: var(--green);
+    color: var(--white);
+    border-color: var(--green);
+  }
+  
+  .table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  
+  .table th {
+    text-align: left;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--ink-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 12px;
+    border-bottom: 2px solid var(--border);
+  }
+  
+  .table td {
+    padding: 16px 12px;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.9rem;
+  }
+  
+  .table tr:hover {
+    background: #f9fafb;
+  }
+  
+  .status-badge {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 50px;
+    font-size: 0.75rem;
+    font-weight: 500;
+  }
+  
+  .status-paid {
+    background: #d8f3dc;
+    color: #1a6b2f;
+  }
+  
+  .status-pending {
+    background: #fff3cd;
+    color: #9a6c00;
+  }
+  
+  .status-late {
+    background: #fde8e8;
+    color: #b91c1c;
+  }
+  
+  .status-partially {
+    background: #fef3c7;
+    color: #92400e;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1 class="page-title">Rent Schedules</h1>
+  <p class="page-subtitle">Track all rent payments and schedules</p>
+</div>
+
+<div class="filters">
+  <a href="{% url 'payments_list' %}" class="filter-btn {% if not status_filter %}active{% endif %}">All</a>
+  <a href="?status=PENDING" class="filter-btn {% if status_filter == 'PENDING' %}active{% endif %}">Pending</a>
+  <a href="?status=LATE" class="filter-btn {% if status_filter == 'LATE' %}active{% endif %}">Late</a>
+  <a href="?status=PAID" class="filter-btn {% if status_filter == 'PAID' %}active{% endif %}">Paid</a>
+  <a href="?status=PARTIALLY_PAID" class="filter-btn {% if status_filter == 'PARTIALLY_PAID' %}active{% endif %}">Partial</a>
+</div>
+
+<div class="card">
+  {% if schedules %}
+  <table class="table">
+    <thead>
+      <tr>
+        <th>Tenant</th>
+        <th>Property</th>
+        <th>Period</th>
+        <th>Due Date</th>
+        <th>Amount Due</th>
+        <th>Amount Paid</th>
+        <th>Status</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for schedule in schedules %}
+      <tr>
+        <td><strong>{{ schedule.lease.tenant.full_name }}</strong></td>
+        <td>{{ schedule.lease.unit.property.name }} - {{ schedule.lease.unit.unit_number }}</td>
+        <td>{{ schedule.period_month }}/{{ schedule.period_year }}</td>
+        <td>{{ schedule.due_date|date:"M d, Y" }}</td>
+        <td>{{ currency }} {{ schedule.amount_due|floatformat:2 }}</td>
+        <td>{{ currency }} {{ schedule.amount_paid|floatformat:2 }}</td>
+        <td>
+          {% if schedule.status == 'PAID' %}
+            <span class="status-badge status-paid">Paid</span>
+          {% elif schedule.status == 'LATE' %}
+            <span class="status-badge status-late">Late</span>
+          {% elif schedule.status == 'PARTIALLY_PAID' %}
+            <span class="status-badge status-partially">Partial</span>
+          {% else %}
+            <span class="status-badge status-pending">Pending</span>
+          {% endif %}
+        </td>
+        <td>
+          {% if schedule.status != 'PAID' %}
+          <a href="{% url 'record_payment' schedule.id %}" class="btn btn-primary" style="padding: 6px 12px; font-size: 0.8rem;">
+            Record Payment
+          </a>
+          {% else %}
+          <span style="color: var(--ink-muted); font-size: 0.85rem;">Completed</span>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div style="text-align: center; padding: 48px; color: var(--ink-muted);">
+    <p>No rent schedules found</p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

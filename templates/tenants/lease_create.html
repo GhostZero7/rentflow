@@ -1,0 +1,141 @@
+{% extends 'base.html' %}
+
+{% block title %}Create Lease - RentFlow{% endblock %}
+
+{% block extra_css %}
+<style>
+  .form-container {
+    max-width: 700px;
+  }
+  
+  .form-group {
+    margin-bottom: 20px;
+  }
+  
+  .form-label {
+    display: block;
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: var(--ink);
+    margin-bottom: 8px;
+  }
+  
+  .form-input, .form-select {
+    width: 100%;
+    padding: 10px 14px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 0.95rem;
+    font-family: 'DM Sans', sans-serif;
+    transition: border-color 0.2s;
+  }
+  
+  .form-input:focus, .form-select:focus {
+    outline: none;
+    border-color: var(--green);
+  }
+  
+  .form-section {
+    margin-bottom: 32px;
+  }
+  
+  .form-section-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.1rem;
+    color: var(--ink);
+    margin-bottom: 16px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+  
+  .form-actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 32px;
+  }
+  
+  .form-help {
+    font-size: 0.85rem;
+    color: var(--ink-muted);
+    margin-top: 4px;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1 class="page-title">Create Lease</h1>
+  <p class="page-subtitle">Assign a tenant to a vacant unit</p>
+</div>
+
+<div class="card form-container">
+  <form method="post">
+    {% csrf_token %}
+    
+    <div class="form-section">
+      <h3 class="form-section-title">Lease Details</h3>
+      
+      <div class="form-group">
+        <label class="form-label" for="unit_id">Unit *</label>
+        <select id="unit_id" name="unit_id" class="form-select" required>
+          <option value="">Select a vacant unit...</option>
+          {% for unit in vacant_units %}
+          <option value="{{ unit.id }}">{{ unit.property.name }} - Unit {{ unit.unit_number }} ({{ unit.get_unit_type_display }})</option>
+          {% endfor %}
+        </select>
+      </div>
+      
+      <div class="form-group">
+        <label class="form-label" for="tenant_id">Tenant *</label>
+        <select id="tenant_id" name="tenant_id" class="form-select" required>
+          <option value="">Select a tenant...</option>
+          {% for tenant in active_tenants %}
+          <option value="{{ tenant.id }}">{{ tenant.full_name }} - {{ tenant.phone_number }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      
+      <div class="form-group">
+        <label class="form-label" for="rent_amount">Monthly Rent Amount *</label>
+        <input type="number" id="rent_amount" name="rent_amount" class="form-input" required step="0.01" min="0" placeholder="0.00">
+        <div class="form-help">This will override the unit's base rent if different</div>
+      </div>
+    </div>
+    
+    <div class="form-section">
+      <h3 class="form-section-title">Lease Period</h3>
+      
+      <div class="form-group">
+        <label class="form-label" for="start_date">Start Date *</label>
+        <input type="date" id="start_date" name="start_date" class="form-input" required>
+      </div>
+      
+      <div class="form-group">
+        <label class="form-label" for="end_date">End Date</label>
+        <input type="date" id="end_date" name="end_date" class="form-input">
+        <div class="form-help">Leave blank for month-to-month lease</div>
+      </div>
+      
+      <div class="form-group">
+        <label class="form-label" for="payment_day">Payment Due Day *</label>
+        <input type="number" id="payment_day" name="payment_day" class="form-input" required min="1" max="28" value="1">
+        <div class="form-help">Day of the month rent is due (1-28)</div>
+      </div>
+    </div>
+    
+    <div class="form-section">
+      <h3 class="form-section-title">Deposit</h3>
+      
+      <div class="form-group">
+        <label class="form-label" for="deposit_amount">Security Deposit</label>
+        <input type="number" id="deposit_amount" name="deposit_amount" class="form-input" step="0.01" min="0" value="0" placeholder="0.00">
+      </div>
+    </div>
+    
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">Create Lease</button>
+      <a href="{% url 'tenants_list' %}" class="btn btn-secondary">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

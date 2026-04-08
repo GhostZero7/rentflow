@@ -1,0 +1,254 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - RentFlow{% endblock %}
+
+{% block extra_css %}
+<style>
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 20px;
+    margin-bottom: 32px;
+  }
+  
+  .stat-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+    transition: transform 0.2s;
+  }
+  
+  .stat-card:hover {
+    transform: translateY(-2px);
+  }
+  
+  .stat-card.highlight {
+    background: var(--green);
+    border-color: var(--green);
+  }
+  
+  .stat-label {
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    margin-bottom: 8px;
+  }
+  
+  .stat-card.highlight .stat-label {
+    color: rgba(255,255,255,0.7);
+  }
+  
+  .stat-value {
+    font-family: 'DM Serif Display', serif;
+    font-size: 2rem;
+    color: var(--ink);
+    line-height: 1;
+    margin-bottom: 8px;
+  }
+  
+  .stat-card.highlight .stat-value {
+    color: var(--white);
+  }
+  
+  .stat-sub {
+    font-size: 0.85rem;
+    color: var(--ink-muted);
+  }
+  
+  .stat-card.highlight .stat-sub {
+    color: rgba(255,255,255,0.6);
+  }
+  
+  .section-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.3rem;
+    color: var(--ink);
+    margin-bottom: 20px;
+  }
+  
+  .table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  
+  .table th {
+    text-align: left;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--ink-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 12px;
+    border-bottom: 2px solid var(--border);
+  }
+  
+  .table td {
+    padding: 16px 12px;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.9rem;
+  }
+  
+  .table tr:hover {
+    background: #f9fafb;
+  }
+  
+  .status-badge {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 50px;
+    font-size: 0.75rem;
+    font-weight: 500;
+  }
+  
+  .status-paid {
+    background: #d8f3dc;
+    color: #1a6b2f;
+  }
+  
+  .status-pending {
+    background: #fff3cd;
+    color: #9a6c00;
+  }
+  
+  .status-late {
+    background: #fde8e8;
+    color: #b91c1c;
+  }
+  
+  .empty-state {
+    text-align: center;
+    padding: 48px 24px;
+    color: var(--ink-muted);
+  }
+  
+  .empty-state svg {
+    width: 64px;
+    height: 64px;
+    margin-bottom: 16px;
+    opacity: 0.3;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1 class="page-title">Dashboard</h1>
+  <p class="page-subtitle">{{ current_month }} {{ current_year }}</p>
+</div>
+
+<div class="stats-grid">
+  <div class="stat-card highlight">
+    <div class="stat-label">Collected This Month</div>
+    <div class="stat-value">{{ summary.currency }} {{ summary.total_collected_this_month|floatformat:0 }}</div>
+    <div class="stat-sub">{{ summary.paid_this_month }} of {{ summary.total_schedules }} paid</div>
+  </div>
+  
+  <div class="stat-card">
+    <div class="stat-label">Outstanding</div>
+    <div class="stat-value">{{ summary.currency }} {{ summary.total_outstanding|floatformat:0 }}</div>
+    <div class="stat-sub">{{ summary.pending_this_month }} pending, {{ summary.late_this_month }} late</div>
+  </div>
+  
+  <div class="stat-card">
+    <div class="stat-label">Occupancy Rate</div>
+    <div class="stat-value">{{ summary.occupancy_rate }}%</div>
+    <div class="stat-sub">{{ summary.occupied_units }} of {{ summary.total_units }} units</div>
+  </div>
+  
+  <div class="stat-card">
+    <div class="stat-label">Active Leases</div>
+    <div class="stat-value">{{ summary.active_leases }}</div>
+    <div class="stat-sub">{{ summary.vacant_units }} units available</div>
+  </div>
+</div>
+
+<div class="card">
+  <h2 class="section-title">Recent Payments</h2>
+  
+  {% if recent_payments %}
+  <table class="table">
+    <thead>
+      <tr>
+        <th>Date</th>
+        <th>Tenant</th>
+        <th>Property</th>
+        <th>Amount</th>
+        <th>Method</th>
+        <th>Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for payment in recent_payments %}
+      <tr>
+        <td>{{ payment.payment_date|date:"M d, Y" }}</td>
+        <td>{{ payment.rent_schedule.lease.tenant.full_name }}</td>
+        <td>{{ payment.rent_schedule.lease.unit.property.name }} - {{ payment.rent_schedule.lease.unit.unit_number }}</td>
+        <td>{{ summary.currency }} {{ payment.amount|floatformat:2 }}</td>
+        <td>{{ payment.get_payment_method_display }}</td>
+        <td><span class="status-badge status-paid">Paid</span></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="empty-state">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M12 2v20M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/>
+    </svg>
+    <p>No payments recorded yet</p>
+  </div>
+  {% endif %}
+</div>
+
+<div style="margin-top: 24px;" class="card">
+  <h2 class="section-title">Outstanding Rent</h2>
+  
+  {% if outstanding_schedules %}
+  <table class="table">
+    <thead>
+      <tr>
+        <th>Tenant</th>
+        <th>Property</th>
+        <th>Due Date</th>
+        <th>Amount</th>
+        <th>Status</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for schedule in outstanding_schedules %}
+      <tr>
+        <td>{{ schedule.lease.tenant.full_name }}</td>
+        <td>{{ schedule.lease.unit.property.name }} - {{ schedule.lease.unit.unit_number }}</td>
+        <td>{{ schedule.due_date|date:"M d, Y" }}</td>
+        <td>{{ summary.currency }} {{ schedule.outstanding_balance|floatformat:2 }}</td>
+        <td>
+          {% if schedule.status == 'LATE' %}
+          <span class="status-badge status-late">Late</span>
+          {% else %}
+          <span class="status-badge status-pending">Pending</span>
+          {% endif %}
+        </td>
+        <td>
+          <a href="{% url 'record_payment' schedule.id %}" class="btn btn-secondary" style="padding: 6px 12px; font-size: 0.8rem;">
+            Record Payment
+          </a>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="empty-state">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M22 11.08V12a10 10 0 11-5.93-9.14"/>
+      <polyline points="22 4 12 14.01 9 11.01"/>
+    </svg>
+    <p>All rent collected for this month!</p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

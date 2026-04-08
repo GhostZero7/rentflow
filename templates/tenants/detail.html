@@ -1,0 +1,270 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ tenant.full_name }} - RentFlow{% endblock %}
+
+{% block extra_css %}
+<style>
+  .tenant-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: start;
+    margin-bottom: 32px;
+  }
+  
+  .tenant-info h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 2rem;
+    color: var(--ink);
+    margin-bottom: 8px;
+  }
+  
+  .tenant-contact {
+    color: var(--ink-muted);
+    font-size: 0.95rem;
+  }
+  
+  .info-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 24px;
+    margin-bottom: 32px;
+  }
+  
+  .info-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+  }
+  
+  .info-card h3 {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--ink-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 12px;
+  }
+  
+  .info-item {
+    margin-bottom: 8px;
+    font-size: 0.9rem;
+  }
+  
+  .info-label {
+    color: var(--ink-muted);
+    font-size: 0.85rem;
+  }
+  
+  .info-value {
+    color: var(--ink);
+    font-weight: 500;
+  }
+  
+  .lease-card {
+    background: var(--green);
+    color: var(--white);
+  }
+  
+  .lease-card h3 {
+    color: rgba(255,255,255,0.8);
+  }
+  
+  .lease-card .info-label {
+    color: rgba(255,255,255,0.7);
+  }
+  
+  .lease-card .info-value {
+    color: var(--white);
+  }
+  
+  .outstanding-card {
+    background: #fff3cd;
+    border-color: #e9a800;
+  }
+  
+  .outstanding-amount {
+    font-family: 'DM Serif Display', serif;
+    font-size: 2rem;
+    color: var(--ink);
+    margin-top: 8px;
+  }
+  
+  .table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  
+  .table th {
+    text-align: left;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--ink-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 12px;
+    border-bottom: 2px solid var(--border);
+  }
+  
+  .table td {
+    padding: 16px 12px;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.9rem;
+  }
+  
+  .status-badge {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 50px;
+    font-size: 0.75rem;
+    font-weight: 500;
+  }
+  
+  .status-paid {
+    background: #d8f3dc;
+    color: #1a6b2f;
+  }
+  
+  .status-partial {
+    background: #fff3cd;
+    color: #9a6c00;
+  }
+  
+  .empty-state {
+    text-align: center;
+    padding: 48px 24px;
+    color: var(--ink-muted);
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="tenant-header">
+  <div class="tenant-info">
+    <h1>{{ tenant.full_name }}</h1>
+    <p class="tenant-contact">{{ tenant.phone_number }}{% if tenant.email %} • {{ tenant.email }}{% endif %}</p>
+  </div>
+  {% if not active_lease %}
+  <a href="{% url 'lease_create' %}" class="btn btn-primary">Create Lease</a>
+  {% endif %}
+</div>
+
+<div class="info-grid">
+  {% if active_lease %}
+  <div class="info-card lease-card">
+    <h3>Active Lease</h3>
+    <div class="info-item">
+      <div class="info-label">Property</div>
+      <div class="info-value">{{ active_lease.unit.property.name }}</div>
+    </div>
+    <div class="info-item">
+      <div class="info-label">Unit</div>
+      <div class="info-value">{{ active_lease.unit.unit_number }}</div>
+    </div>
+    <div class="info-item">
+      <div class="info-label">Monthly Rent</div>
+      <div class="info-value">{{ currency }} {{ active_lease.rent_amount|floatformat:2 }}</div>
+    </div>
+    <div class="info-item">
+      <div class="info-label">Lease Period</div>
+      <div class="info-value">{{ active_lease.start_date|date:"M d, Y" }} - {% if active_lease.end_date %}{{ active_lease.end_date|date:"M d, Y" }}{% else %}Ongoing{% endif %}</div>
+    </div>
+  </div>
+  {% endif %}
+  
+  <div class="info-card">
+    <h3>Contact Information</h3>
+    <div class="info-item">
+      <div class="info-label">Phone</div>
+      <div class="info-value">{{ tenant.phone_number }}</div>
+    </div>
+    {% if tenant.email %}
+    <div class="info-item">
+      <div class="info-label">Email</div>
+      <div class="info-value">{{ tenant.email }}</div>
+    </div>
+    {% endif %}
+    {% if tenant.national_id %}
+    <div class="info-item">
+      <div class="info-label">National ID</div>
+      <div class="info-value">{{ tenant.national_id }}</div>
+    </div>
+    {% endif %}
+  </div>
+  
+  {% if tenant.emergency_contact_name %}
+  <div class="info-card">
+    <h3>Emergency Contact</h3>
+    <div class="info-item">
+      <div class="info-label">Name</div>
+      <div class="info-value">{{ tenant.emergency_contact_name }}</div>
+    </div>
+    {% if tenant.emergency_contact_phone %}
+    <div class="info-item">
+      <div class="info-label">Phone</div>
+      <div class="info-value">{{ tenant.emergency_contact_phone }}</div>
+    </div>
+    {% endif %}
+  </div>
+  {% endif %}
+  
+  <div class="info-card outstanding-card">
+    <h3>Outstanding Balance</h3>
+    <div class="outstanding-amount">{{ currency }} {{ outstanding|floatformat:2 }}</div>
+  </div>
+</div>
+
+<div class="card">
+  <h2 style="font-family: 'DM Serif Display', serif; font-size: 1.3rem; margin-bottom: 20px;">Payment History</h2>
+  
+  {% if payment_history %}
+  <table class="table">
+    <thead>
+      <tr>
+        <th>Date</th>
+        <th>Period</th>
+        <th>Amount</th>
+        <th>Method</th>
+        <th>Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for payment in payment_history %}
+      <tr>
+        <td>{{ payment.payment_date|date:"M d, Y" }}</td>
+        <td>{{ payment.rent_schedule.get_period_display }}</td>
+        <td>{{ currency }} {{ payment.amount|floatformat:2 }}</td>
+        <td>{{ payment.get_payment_method_display }}</td>
+        <td>
+          {% if payment.rent_schedule.status == 'PAID' %}
+          <span class="status-badge status-paid">Paid</span>
+          {% else %}
+          <span class="status-badge status-partial">Partial</span>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="empty-state">
+    <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="opacity: 0.3; margin-bottom: 16px;">
+      <path d="M12 2v20M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/>
+    </svg>
+    <p>No payment history yet</p>
+  </div>
+  {% endif %}
+</div>
+
+<div style="margin-top: 24px; display: flex; gap: 12px;">
+  <a href="{% url 'tenants_list' %}" class="btn btn-secondary">← Back to Tenants</a>
+  {% if active_lease %}
+  <form method="post" action="{% url 'lease_terminate' active_lease.id %}" style="display: inline;">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-secondary" style="color: var(--red);" onclick="return confirm('Are you sure you want to terminate this lease?')">
+      Terminate Lease
+    </button>
+  </form>
+  {% endif %}
+</div>
+{% endblock %}

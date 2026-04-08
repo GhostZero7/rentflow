@@ -1,0 +1,68 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+*.egg
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# Virtual environments
+.env
+.venv
+env/
+venv/
+
+# Django
+*.log
+local_settings.py
+db.sqlite3
+db.sqlite3-journal
+staticfiles/
+media/
+
+# Docker
+.dockerignore
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+
+# Coverage
+.coverage
+htmlcov/
+.pytest_cache/
+
+# Migrations (keep in version control normally, but listed for reference)
+# */migrations/
+
+# Private/Sensitive Files
+CREDENTIALS.md
+*.pem
+*.key
+*.cert
+*.p12
+.env.local
+.env.production
+secrets/
+private/
+
+# Database dumps
+*.sql
+*.dump
+*.backup
+
+# Temporary/Test Scripts
+check_data.py
+fix_dashboard_data.py
+create_admin.py
+
+# Local configuration
+local_settings.py
+settings_local.py

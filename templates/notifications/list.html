@@ -1,0 +1,107 @@
+{% extends 'base.html' %}
+
+{% block title %}Notifications - RentFlow{% endblock %}
+
+{% block extra_css %}
+<style>
+  .table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  
+  .table th {
+    text-align: left;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--ink-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 12px;
+    border-bottom: 2px solid var(--border);
+  }
+  
+  .table td {
+    padding: 16px 12px;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.9rem;
+  }
+  
+  .status-badge {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 50px;
+    font-size: 0.75rem;
+    font-weight: 500;
+  }
+  
+  .status-sent {
+    background: #d8f3dc;
+    color: #1a6b2f;
+  }
+  
+  .status-pending {
+    background: #fff3cd;
+    color: #9a6c00;
+  }
+  
+  .status-failed {
+    background: #fde8e8;
+    color: #b91c1c;
+  }
+  
+  .empty-state {
+    text-align: center;
+    padding: 48px 24px;
+    color: var(--ink-muted);
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1 class="page-title">Notifications</h1>
+  <p class="page-subtitle">Message delivery log</p>
+</div>
+
+<div class="card">
+  {% if notifications %}
+  <table class="table">
+    <thead>
+      <tr>
+        <th>Date</th>
+        <th>Recipient</th>
+        <th>Type</th>
+        <th>Message</th>
+        <th>Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for notification in notifications %}
+      <tr>
+        <td>{{ notification.created_at|date:"M d, Y H:i" }}</td>
+        <td>{{ notification.recipient_name }}<br><small style="color: var(--ink-muted);">{{ notification.recipient_phone }}</small></td>
+        <td>{{ notification.get_notification_type_display }}</td>
+        <td style="max-width: 300px;">{{ notification.message|truncatewords:15 }}</td>
+        <td>
+          {% if notification.status == 'SENT' %}
+          <span class="status-badge status-sent">Sent</span>
+          {% elif notification.status == 'FAILED' %}
+          <span class="status-badge status-failed">Failed</span>
+          {% else %}
+          <span class="status-badge status-pending">Pending</span>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="empty-state">
+    <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="opacity: 0.3; margin-bottom: 16px;">
+      <path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 01-3.46 0"/>
+    </svg>
+    <p>No notifications sent yet</p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

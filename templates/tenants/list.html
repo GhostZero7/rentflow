@@ -1,0 +1,149 @@
+{% extends 'base.html' %}
+
+{% block title %}Tenants - RentFlow{% endblock %}
+
+{% block extra_css %}
+<style>
+  .table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  
+  .table th {
+    text-align: left;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--ink-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 12px;
+    border-bottom: 2px solid var(--border);
+  }
+  
+  .table td {
+    padding: 16px 12px;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.9rem;
+  }
+  
+  .table tr:hover {
+    background: #f9fafb;
+  }
+  
+  .status-badge {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 50px;
+    font-size: 0.75rem;
+    font-weight: 500;
+  }
+  
+  .status-active {
+    background: #d8f3dc;
+    color: #1a6b2f;
+  }
+  
+  .status-inactive {
+    background: #f3f4f6;
+    color: #6b7280;
+  }
+  
+  .empty-state {
+    text-align: center;
+    padding: 64px 24px;
+    color: var(--ink-muted);
+  }
+  
+  .empty-state svg {
+    width: 80px;
+    height: 80px;
+    margin-bottom: 24px;
+    opacity: 0.3;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header" style="display: flex; justify-content: space-between; align-items: center;">
+  <div>
+    <h1 class="page-title">Tenants</h1>
+    <p class="page-subtitle">Manage your tenants and leases</p>
+  </div>
+  <div style="display: flex; gap: 12px;">
+    <a href="{% url 'lease_create' %}" class="btn btn-secondary">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/>
+      </svg>
+      Create Lease
+    </a>
+    <a href="{% url 'tenant_create' %}" class="btn btn-primary">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+      </svg>
+      Add Tenant
+    </a>
+  </div>
+</div>
+
+{% if tenants %}
+<div class="card">
+  <table class="table">
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th>Phone</th>
+        <th>Current Unit</th>
+        <th>Outstanding</th>
+        <th>Status</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for tenant in tenants %}
+      <tr>
+        <td><strong>{{ tenant.full_name }}</strong></td>
+        <td>{{ tenant.phone_number }}</td>
+        <td>
+          {% if tenant.active_lease %}
+            {{ tenant.active_lease.unit.property.name }} - {{ tenant.active_lease.unit.unit_number }}
+          {% else %}
+            <span style="color: var(--ink-muted);">No active lease</span>
+          {% endif %}
+        </td>
+        <td>
+          {% if tenant.outstanding > 0 %}
+            <span style="color: var(--red); font-weight: 500;">ZMW {{ tenant.outstanding|floatformat:2 }}</span>
+          {% else %}
+            <span style="color: var(--green);">ZMW 0.00</span>
+          {% endif %}
+        </td>
+        <td>
+          {% if tenant.is_active %}
+            <span class="status-badge status-active">Active</span>
+          {% else %}
+            <span class="status-badge status-inactive">Inactive</span>
+          {% endif %}
+        </td>
+        <td>
+          <a href="{% url 'tenant_detail' tenant.id %}" class="btn btn-secondary" style="padding: 6px 12px; font-size: 0.8rem;">
+            View Details
+          </a>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="card">
+  <div class="empty-state">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/>
+    </svg>
+    <h3 style="margin-bottom: 12px;">No tenants yet</h3>
+    <p>Add your first tenant to start managing leases</p>
+    <a href="{% url 'tenant_create' %}" class="btn btn-primary" style="margin-top: 24px;">Add Tenant</a>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

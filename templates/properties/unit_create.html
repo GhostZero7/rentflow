@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+
+{% block title %}Add Unit - {{ property.name }} - RentFlow{% endblock %}
+
+{% block extra_css %}
+<style>
+  .form-container {
+    max-width: 600px;
+  }
+  
+  .form-group {
+    margin-bottom: 20px;
+  }
+  
+  .form-label {
+    display: block;
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: var(--ink);
+    margin-bottom: 8px;
+  }
+  
+  .form-input, .form-select {
+    width: 100%;
+    padding: 10px 14px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 0.95rem;
+    font-family: 'DM Sans', sans-serif;
+    transition: border-color 0.2s;
+  }
+  
+  .form-input:focus, .form-select:focus {
+    outline: none;
+    border-color: var(--green);
+  }
+  
+  .form-actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 32px;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1 class="page-title">Add Unit</h1>
+  <p class="page-subtitle">{{ property.name }}</p>
+</div>
+
+<div class="card form-container">
+  <form method="post">
+    {% csrf_token %}
+    
+    <div class="form-group">
+      <label class="form-label" for="unit_number">Unit Number *</label>
+      <input type="text" id="unit_number" name="unit_number" class="form-input" required placeholder="e.g., 101, A1, Ground Floor">
+    </div>
+    
+    <div class="form-group">
+      <label class="form-label" for="unit_type">Unit Type *</label>
+      <select id="unit_type" name="unit_type" class="form-select" required>
+        <option value="">Select type...</option>
+        <option value="ROOM">Room</option>
+        <option value="FLAT">Flat</option>
+        <option value="HOUSE">House</option>
+        <option value="COMMERCIAL">Commercial</option>
+      </select>
+    </div>
+    
+    <div class="form-group">
+      <label class="form-label" for="base_rent_amount">Monthly Rent Amount *</label>
+      <input type="number" id="base_rent_amount" name="base_rent_amount" class="form-input" required step="0.01" min="0" placeholder="0.00">
+    </div>
+    
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">Add Unit</button>
+      <a href="{% url 'property_detail' property.id %}" class="btn btn-secondary">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

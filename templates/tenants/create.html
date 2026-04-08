@@ -1,0 +1,113 @@
+{% extends 'base.html' %}
+
+{% block title %}Add Tenant - RentFlow{% endblock %}
+
+{% block extra_css %}
+<style>
+  .form-container {
+    max-width: 700px;
+  }
+  
+  .form-group {
+    margin-bottom: 20px;
+  }
+  
+  .form-label {
+    display: block;
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: var(--ink);
+    margin-bottom: 8px;
+  }
+  
+  .form-input {
+    width: 100%;
+    padding: 10px 14px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 0.95rem;
+    font-family: 'DM Sans', sans-serif;
+    transition: border-color 0.2s;
+  }
+  
+  .form-input:focus {
+    outline: none;
+    border-color: var(--green);
+  }
+  
+  .form-section {
+    margin-bottom: 32px;
+  }
+  
+  .form-section-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.1rem;
+    color: var(--ink);
+    margin-bottom: 16px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+  
+  .form-actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 32px;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1 class="page-title">Add Tenant</h1>
+  <p class="page-subtitle">Create a new tenant profile</p>
+</div>
+
+<div class="card form-container">
+  <form method="post">
+    {% csrf_token %}
+    
+    <div class="form-section">
+      <h3 class="form-section-title">Personal Information</h3>
+      
+      <div class="form-group">
+        <label class="form-label" for="full_name">Full Name *</label>
+        <input type="text" id="full_name" name="full_name" class="form-input" required placeholder="John Doe">
+      </div>
+      
+      <div class="form-group">
+        <label class="form-label" for="phone_number">Phone Number *</label>
+        <input type="tel" id="phone_number" name="phone_number" class="form-input" required placeholder="+260 XXX XXX XXX">
+      </div>
+      
+      <div class="form-group">
+        <label class="form-label" for="email">Email Address</label>
+        <input type="email" id="email" name="email" class="form-input" placeholder="john@example.com">
+      </div>
+      
+      <div class="form-group">
+        <label class="form-label" for="national_id">National ID / Passport</label>
+        <input type="text" id="national_id" name="national_id" class="form-input" placeholder="123456/78/9">
+      </div>
+    </div>
+    
+    <div class="form-section">
+      <h3 class="form-section-title">Emergency Contact</h3>
+      
+      <div class="form-group">
+        <label class="form-label" for="emergency_contact_name">Contact Name</label>
+        <input type="text" id="emergency_contact_name" name="emergency_contact_name" class="form-input" placeholder="Jane Doe">
+      </div>
+      
+      <div class="form-group">
+        <label class="form-label" for="emergency_contact_phone">Contact Phone</label>
+        <input type="tel" id="emergency_contact_phone" name="emergency_contact_phone" class="form-input" placeholder="+260 XXX XXX XXX">
+      </div>
+    </div>
+    
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">Create Tenant</button>
+      <a href="{% url 'tenants_list' %}" class="btn btn-secondary">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

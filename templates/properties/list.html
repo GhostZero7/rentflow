@@ -1,0 +1,130 @@
+{% extends 'base.html' %}
+
+{% block title %}Properties - RentFlow{% endblock %}
+
+{% block extra_css %}
+<style>
+  .properties-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 24px;
+    margin-top: 24px;
+  }
+  
+  .property-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+    transition: transform 0.2s, box-shadow 0.2s;
+    cursor: pointer;
+  }
+  
+  .property-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 24px rgba(26,61,43,0.1);
+  }
+  
+  .property-name {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.3rem;
+    color: var(--ink);
+    margin-bottom: 8px;
+  }
+  
+  .property-location {
+    color: var(--ink-muted);
+    font-size: 0.9rem;
+    margin-bottom: 20px;
+  }
+  
+  .property-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+  }
+  
+  .stat-item {
+    text-align: center;
+  }
+  
+  .stat-value {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.5rem;
+    color: var(--green);
+  }
+  
+  .stat-label {
+    font-size: 0.8rem;
+    color: var(--ink-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  
+  .empty-state {
+    text-align: center;
+    padding: 64px 24px;
+    color: var(--ink-muted);
+  }
+  
+  .empty-state svg {
+    width: 80px;
+    height: 80px;
+    margin-bottom: 24px;
+    opacity: 0.3;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header" style="display: flex; justify-content: space-between; align-items: center;">
+  <div>
+    <h1 class="page-title">Properties</h1>
+    <p class="page-subtitle">Manage your rental properties and units</p>
+  </div>
+  <a href="{% url 'property_create' %}" class="btn btn-primary">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+    </svg>
+    Add Property
+  </a>
+</div>
+
+{% if properties %}
+<div class="properties-grid">
+  {% for property in properties %}
+  <a href="{% url 'property_detail' property.id %}" style="text-decoration: none; color: inherit;">
+    <div class="property-card">
+      <h3 class="property-name">{{ property.name }}</h3>
+      <p class="property-location">{{ property.city }}, {{ property.country }}</p>
+      
+      <div class="property-stats">
+        <div class="stat-item">
+          <div class="stat-value">{{ property.total_units }}</div>
+          <div class="stat-label">Units</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-value">{{ property.occupancy_rate|floatformat:0 }}%</div>
+          <div class="stat-label">Occupied</div>
+        </div>
+      </div>
+    </div>
+  </a>
+  {% endfor %}
+</div>
+{% else %}
+<div class="card">
+  <div class="empty-state">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/>
+      <polyline points="9 22 9 12 15 12 15 22"/>
+    </svg>
+    <h3 style="margin-bottom: 12px;">No properties yet</h3>
+    <p>Add your first property to start managing rentals</p>
+    <a href="{% url 'property_create' %}" class="btn btn-primary" style="margin-top: 24px;">Add Property</a>
+  </div>
+</div>
+{% endif %}
+{% endblock %}
