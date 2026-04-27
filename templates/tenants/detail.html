@@ -212,6 +212,18 @@
     <h3>Outstanding Balance</h3>
     <div class="outstanding-amount">{{ currency }} {{ outstanding|floatformat:2 }}</div>
   </div>
+
+  <div class="info-card">
+    <h3>Tenant Portal Link</h3>
+    <div class="info-item">
+      <div class="info-label">Share this secure link with the tenant</div>
+      <div class="info-value" style="word-break: break-all;">{{ tenant_portal_link }}</div>
+    </div>
+    <div class="info-item">
+      <div class="info-label">Use case</div>
+      <div class="info-value">Tenant opens the link, pastes the mobile money message, and waits for your confirmation.</div>
+    </div>
+  </div>
 </div>
 
 <div class="card">

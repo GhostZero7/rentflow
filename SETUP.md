@@ -97,7 +97,7 @@ Open your browser and visit:
 - **Web App**: http://localhost:8000/app/
 - **Landing Page**: http://localhost:8000/
 - **Admin Panel**: http://localhost:8000/admin/
-- **API Docs**: http://localhost:8000/api/docs/
+- **GraphQL Endpoint**: http://localhost:8000/graphql/
 
 ---
 
@@ -358,7 +358,7 @@ celery -A config beat --loglevel=debug
 ## 📚 Next Steps
 
 1. **Read the Documentation**: Check `/docs` folder for complete guides
-2. **Explore the API**: Visit http://localhost:8000/api/docs/
+2. **Explore the API**: Visit http://localhost:8000/graphql/
 3. **Customize**: Modify templates in `/templates` folder
 4. **Deploy**: Follow `/docs/PRODUCTION_DEPLOYMENT.md`
 
@@ -367,7 +367,7 @@ celery -A config beat --loglevel=debug
 ## 🆘 Getting Help
 
 - **Documentation**: `/docs` folder
-- **API Reference**: http://localhost:8000/api/docs/
+- **GraphQL Endpoint**: http://localhost:8000/graphql/
 - **Django Admin**: http://localhost:8000/admin/
 
 ---

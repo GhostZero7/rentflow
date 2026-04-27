@@ -105,6 +105,49 @@
 </div>
 
 <div class="card">
+  <h2 style="font-family: 'DM Serif Display', serif; font-size: 1.4rem; margin-bottom: 18px;">Pending Tenant Confirmations</h2>
+  {% if pending_submissions %}
+  <table class="table" style="margin-bottom: 28px;">
+    <thead>
+      <tr>
+        <th>Tenant</th>
+        <th>Reference</th>
+        <th>Parsed Amount</th>
+        <th>Suggested Period</th>
+        <th>Submitted</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for submission in pending_submissions %}
+      <tr>
+        <td><strong>{{ submission.tenant.full_name }}</strong></td>
+        <td>{{ submission.transaction_reference }}</td>
+        <td>{{ currency }} {{ submission.parsed_amount|floatformat:2 }}</td>
+        <td>
+          {% if submission.suggested_rent_schedule %}
+          {{ submission.suggested_rent_schedule.period_month }}/{{ submission.suggested_rent_schedule.period_year }}
+          {% else %}
+          Review needed
+          {% endif %}
+        </td>
+        <td>{{ submission.created_at|date:"M d, Y" }}</td>
+        <td>
+          <a href="{% url 'payment_submission_detail' submission.id %}" class="btn btn-secondary" style="padding: 6px 12px; font-size: 0.8rem;">
+            Review
+          </a>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div style="padding: 0 0 24px; color: var(--ink-muted);">
+    <p>No pending tenant-submitted payment confirmations.</p>
+  </div>
+  {% endif %}
+
+  <h2 style="font-family: 'DM Serif Display', serif; font-size: 1.4rem; margin-bottom: 18px;">Rent Schedules</h2>
   {% if schedules %}
   <table class="table">
     <thead>

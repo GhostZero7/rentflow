@@ -2,7 +2,7 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.utils import timezone
-from .models import RentSchedule, Payment
+from .models import RentSchedule, Payment, PaymentSubmission
 from .services import PaymentService
 
 
@@ -33,6 +33,14 @@ def payments_list(request):
     
     context = {
         'schedules': schedules[:50],  # Limit to 50
+        'pending_submissions': PaymentSubmission.objects.filter(
+            tenant__landlord=landlord,
+            status=PaymentSubmission.Status.PENDING,
+        ).select_related(
+            'tenant',
+            'suggested_rent_schedule',
+            'suggested_rent_schedule__lease__unit__property',
+        )[:20],
         'status_filter': status_filter,
         'current_month': month,
         'current_year': year,
@@ -98,3 +106,70 @@ def payment_detail(request, payment_id):
         'currency': landlord.currency,
     }
     return render(request, 'payments/receipt.html', context)
+
+
+@login_required
+def payment_submission_detail(request, submission_id):
+    landlord = request.user.landlord_profile
+    submission = get_object_or_404(
+        PaymentSubmission.objects.select_related(
+            'tenant',
+            'suggested_rent_schedule',
+            'suggested_rent_schedule__lease__unit__property',
+            'payment',
+        ),
+        id=submission_id,
+        tenant__landlord=landlord,
+    )
+    context = {
+        'submission': submission,
+        'currency': landlord.currency,
+    }
+    return render(request, 'payments/submission_detail.html', context)
+
+
+@login_required
+def confirm_payment_submission(request, submission_id):
+    landlord = request.user.landlord_profile
+    if request.method != 'POST':
+        return redirect('payment_submission_detail', submission_id=submission_id)
+
+    try:
+        submission = PaymentService().confirm_submission(
+            landlord,
+            str(submission_id),
+            landlord_notes=request.POST.get('landlord_notes', ''),
+        )
+        messages.success(
+            request,
+            (
+                f'Payment confirmation from {submission.tenant.full_name} was approved '
+                'and recorded in the ledger.'
+            ),
+        )
+        return redirect('payment_submission_detail', submission_id=submission.id)
+    except Exception as exc:
+        messages.error(request, f'Error confirming submission: {exc}')
+        return redirect('payment_submission_detail', submission_id=submission_id)
+
+
+@login_required
+def reject_payment_submission(request, submission_id):
+    landlord = request.user.landlord_profile
+    if request.method != 'POST':
+        return redirect('payment_submission_detail', submission_id=submission_id)
+
+    try:
+        submission = PaymentService().reject_submission(
+            landlord,
+            str(submission_id),
+            landlord_notes=request.POST.get('landlord_notes', ''),
+        )
+        messages.info(
+            request,
+            f'Payment confirmation from {submission.tenant.full_name} was rejected.',
+        )
+    except Exception as exc:
+        messages.error(request, f'Error rejecting submission: {exc}')
+
+    return redirect('payment_submission_detail', submission_id=submission_id)

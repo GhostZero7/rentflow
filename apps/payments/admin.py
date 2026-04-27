@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import RentSchedule, Payment
+from .models import RentSchedule, Payment, PaymentSubmission
 
 
 class PaymentInline(admin.TabularInline):
@@ -30,3 +30,27 @@ class PaymentAdmin(admin.ModelAdmin):
     def has_delete_permission(self, request, obj=None):
         # Payments are immutable audit records
         return False
+
+
+@admin.register(PaymentSubmission)
+class PaymentSubmissionAdmin(admin.ModelAdmin):
+    list_display = [
+        '__str__',
+        'parsed_provider',
+        'parsed_amount',
+        'status',
+        'created_at',
+    ]
+    list_filter = ['status', 'parsed_provider', 'payment_method']
+    search_fields = [
+        'tenant__full_name',
+        'transaction_reference',
+        'parsed_sender_phone',
+    ]
+    readonly_fields = [
+        'id',
+        'created_at',
+        'updated_at',
+        'confirmed_at',
+        'rejected_at',
+    ]

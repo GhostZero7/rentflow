@@ -132,3 +132,67 @@ class Payment(BaseModel):
             'payment_date': self.payment_date.isoformat(),
             'period': f"{self.rent_schedule.period_month}/{self.rent_schedule.period_year}",
         }
+
+
+class PaymentSubmission(BaseModel):
+    class Status(models.TextChoices):
+        PENDING = 'PENDING', 'Pending Review'
+        CONFIRMED = 'CONFIRMED', 'Confirmed'
+        REJECTED = 'REJECTED', 'Rejected'
+
+    tenant = models.ForeignKey(
+        'tenants.Tenant',
+        on_delete=models.CASCADE,
+        related_name='payment_submissions'
+    )
+    lease = models.ForeignKey(
+        'tenants.Lease',
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='payment_submissions'
+    )
+    suggested_rent_schedule = models.ForeignKey(
+        RentSchedule,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='payment_submissions'
+    )
+    payment = models.OneToOneField(
+        Payment,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='submission'
+    )
+    raw_message = models.TextField()
+    parsed_provider = models.CharField(max_length=100)
+    parsed_amount = models.DecimalField(max_digits=12, decimal_places=2)
+    parsed_sender_phone = models.CharField(max_length=20)
+    transaction_reference = models.CharField(max_length=100)
+    payment_method = models.CharField(
+        max_length=20,
+        choices=Payment.Method.choices,
+        default=Payment.Method.OTHER
+    )
+    screenshot = models.ImageField(
+        upload_to='payment-submissions/',
+        null=True,
+        blank=True
+    )
+    status = models.CharField(
+        max_length=20,
+        choices=Status.choices,
+        default=Status.PENDING
+    )
+    landlord_notes = models.TextField(blank=True)
+    confirmed_at = models.DateTimeField(null=True, blank=True)
+    rejected_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        db_table = 'payments_submission'
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f"{self.tenant.full_name} - {self.transaction_reference} [{self.status}]"

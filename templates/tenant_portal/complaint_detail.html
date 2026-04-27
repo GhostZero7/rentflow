@@ -1,0 +1,56 @@
+{% extends 'tenant_portal/base.html' %}
+
+{% block title %}{{ complaint.title }} - RentFlow{% endblock %}
+
+{% block extra_css %}
+<style>
+  .stack { display: grid; gap: 18px; }
+  .meta { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 10px; }
+  .badge { display: inline-block; padding: 6px 12px; border-radius: 999px; font-size: 0.82rem; font-weight: 600; }
+  .open { background: #fff5dd; color: #8d5d00; }
+  .progress { background: #e9f3ff; color: #1b5baf; }
+  .resolved { background: #eefaf1; color: #1c6a38; }
+  .photo { max-width: 100%; border-radius: 18px; border: 1px solid var(--border); }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="stack">
+  <div class="panel">
+    <h1 style="font-family: 'DM Serif Display', serif; color: var(--forest);">{{ complaint.title }}</h1>
+    <div class="meta">
+      <span class="muted">{{ complaint.created_at|date:"M d, Y H:i" }}</span>
+      {% if complaint.status == 'OPEN' %}
+      <span class="badge open">Open</span>
+      {% elif complaint.status == 'IN_PROGRESS' %}
+      <span class="badge progress">In progress</span>
+      {% else %}
+      <span class="badge resolved">Resolved</span>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="section-title">Your description</div>
+    <p style="white-space: pre-wrap;">{{ complaint.description }}</p>
+  </div>
+
+  {% if complaint.image %}
+  <div class="panel">
+    <div class="section-title">Attached image</div>
+    <img class="photo" src="{{ complaint.image.url }}" alt="Complaint image">
+  </div>
+  {% endif %}
+
+  {% if complaint.landlord_notes %}
+  <div class="panel">
+    <div class="section-title">Landlord notes</div>
+    <p style="white-space: pre-wrap;">{{ complaint.landlord_notes }}</p>
+  </div>
+  {% endif %}
+
+  <div>
+    <a class="button" href="{% url 'tenant_portal_dashboard' %}">Back to dashboard</a>
+  </div>
+</div>
+{% endblock %}

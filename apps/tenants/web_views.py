@@ -1,7 +1,9 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
+from django.urls import reverse
 from .models import Tenant, Lease
+from .auth import TenantAuthService
 from .services import TenantService, LeaseService
 from apps.properties.models import Unit
 
@@ -32,6 +34,10 @@ def tenant_detail(request, tenant_id):
     active_lease = tenant.get_active_lease()
     payment_history = tenant.get_payment_history()[:20]
     outstanding = tenant.get_outstanding_balance()
+    magic_link_token = TenantAuthService().generate_magic_link_token(tenant)
+    tenant_portal_link = request.build_absolute_uri(
+        reverse('tenant_magic_link', args=[magic_link_token]) + '?next=payment'
+    )
     
     context = {
         'tenant': tenant,
@@ -39,6 +45,7 @@ def tenant_detail(request, tenant_id):
         'payment_history': payment_history,
         'outstanding': outstanding,
         'currency': landlord.currency,
+        'tenant_portal_link': tenant_portal_link,
     }
     return render(request, 'tenants/detail.html', context)
 

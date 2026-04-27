@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tenant Login - RentFlow</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    body { margin: 0; font-family: 'DM Sans', sans-serif; background: radial-gradient(circle at top, #efe8dc 0%, #f9f6f0 45%, #f6fbf7 100%); min-height: 100vh; display: grid; place-items: center; padding: 24px; color: #102018; }
+    .card { width: 100%; max-width: 470px; background: rgba(255,255,255,0.94); border: 1px solid #d9e7de; border-radius: 24px; padding: 40px; box-shadow: 0 18px 40px rgba(20, 35, 27, 0.08); }
+    h1 { margin: 0 0 10px; font-family: 'DM Serif Display', serif; font-size: 2rem; color: #1a3d2b; }
+    p { margin: 0 0 26px; color: #637267; }
+    label { display: block; margin-bottom: 8px; font-size: 0.92rem; font-weight: 600; }
+    input { width: 100%; padding: 14px 16px; border-radius: 12px; border: 1px solid #d9e7de; font-size: 1rem; }
+    button { width: 100%; margin-top: 18px; padding: 14px 16px; border-radius: 12px; border: none; background: #1a3d2b; color: white; font-size: 1rem; font-weight: 600; }
+    .muted-link { display: block; text-align: center; margin-top: 16px; color: #44614f; text-decoration: none; }
+    .alert { margin-bottom: 14px; padding: 12px 14px; border-radius: 12px; font-size: 0.92rem; }
+    .alert-success { background: #eefaf1; color: #1b5d32; }
+    .alert-error { background: #fff1f1; color: #b42318; }
+    .alert-info { background: #f2f7ff; color: #1f4c8f; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Tenant portal login</h1>
+    <p>Enter the WhatsApp number you gave your landlord. We’ll send a one-time code to that number.</p>
+    {% if messages %}
+      {% for message in messages %}
+      <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+      {% endfor %}
+    {% endif %}
+    <form method="post">
+      {% csrf_token %}
+      <label for="phone_number">WhatsApp number</label>
+      <input id="phone_number" name="phone_number" type="tel" required placeholder="+260977123456" autofocus>
+      <button type="submit">Send login code</button>
+    </form>
+    <a class="muted-link" href="{% url 'login' %}">Landlord login</a>
+  </div>
+</body>
+</html>

@@ -17,6 +17,7 @@ class Notification(BaseModel):
     class Channel(models.TextChoices):
         WHATSAPP = 'WHATSAPP', 'WhatsApp'
         SMS = 'SMS', 'SMS'
+        EMAIL = 'EMAIL', 'Email'
 
     class Status(models.TextChoices):
         PENDING = 'PENDING', 'Pending'
@@ -47,6 +48,7 @@ class Notification(BaseModel):
         choices=Status.choices,
         default=Status.PENDING
     )
+    provider_reference = models.CharField(max_length=255, blank=True)
     failure_reason = models.TextField(blank=True)
     sent_at = models.DateTimeField(null=True, blank=True)
 
@@ -57,11 +59,16 @@ class Notification(BaseModel):
     def __str__(self):
         return f"{self.notification_type} → {self.tenant.full_name} [{self.status}]"
 
-    def mark_sent(self):
+    def mark_sent(self, provider_reference: str = ''):
         from django.utils import timezone
         self.status = self.Status.SENT
+        if provider_reference:
+            self.provider_reference = provider_reference
         self.sent_at = timezone.now()
-        self.save(update_fields=['status', 'sent_at'])
+        update_fields = ['status', 'sent_at']
+        if provider_reference:
+            update_fields.append('provider_reference')
+        self.save(update_fields=update_fields)
 
     def mark_failed(self, reason: str = ''):
         self.status = self.Status.FAILED

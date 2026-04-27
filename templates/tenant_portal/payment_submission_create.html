@@ -1,0 +1,31 @@
+{% extends 'tenant_portal/base.html' %}
+
+{% block title %}Submit Payment Confirmation - RentFlow{% endblock %}
+
+{% block content %}
+<div class="panel" style="max-width: 760px; margin: 0 auto;">
+  <div class="section-title">Submit Payment Confirmation</div>
+  <p style="color: var(--muted); margin-bottom: 18px;">Paste the mobile money confirmation message exactly as you received it. Your landlord will review it before the payment is marked as paid.</p>
+
+  {% if active_lease %}
+  <div style="padding: 14px 16px; border-radius: 14px; background: var(--sage); margin-bottom: 20px;">
+    <strong>{{ active_lease.unit.property.name }}</strong> · Unit {{ active_lease.unit.unit_number }}<br>
+    Monthly rent: {{ tenant.landlord.currency }} {{ active_lease.rent_amount|floatformat:2 }}
+  </div>
+  {% endif %}
+
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    <label for="sms_text" style="display:block; font-weight:600; margin-bottom:8px;">Payment message</label>
+    <textarea id="sms_text" name="sms_text" rows="8" required style="width:100%; border:1px solid var(--border); border-radius:14px; padding:14px; font:inherit; margin-bottom:16px;" placeholder="Example: You have received K2,500.00 from +260977123456. Transaction ID: MP123456789"></textarea>
+
+    <label for="screenshot" style="display:block; font-weight:600; margin-bottom:8px;">Optional screenshot</label>
+    <input id="screenshot" type="file" name="screenshot" accept="image/*" style="display:block; margin-bottom:20px;">
+
+    <div style="display:flex; gap:12px; flex-wrap:wrap;">
+      <button type="submit" class="button button-primary">Submit For Review</button>
+      <a href="{% url 'tenant_portal_dashboard' %}" class="button">Back to dashboard</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

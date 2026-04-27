@@ -2,15 +2,8 @@ from django.contrib import admin
 from core.views import LandingPageView
 from django.urls import path, include
 from django.conf import settings
-from rest_framework.routers import DefaultRouter
-from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
-from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
-
-from apps.properties.views import PropertyViewSet, UnitViewSet
-from apps.tenants.views import TenantViewSet, LeaseViewSet
-from apps.payments.views import RentScheduleViewSet, DashboardViewSet
-from apps.notifications.views import NotificationViewSet
-from apps.users.views import LandlordProfileView
+from django.conf.urls.static import static
+from config.graphql.views import AuthenticatedGraphQLView
 
 # Web views
 from apps.users.web_views import dashboard_view, login_view, logout_view
@@ -20,19 +13,18 @@ from apps.properties.web_views import (
 from apps.tenants.web_views import (
     tenants_list, tenant_detail, tenant_create, lease_create, lease_terminate
 )
+from apps.tenants.portal_views import (
+    tenant_login_view, tenant_verify_view, tenant_logout_view,
+    tenant_dashboard_view, tenant_complaint_create_view, tenant_complaint_detail_view,
+    tenant_magic_link_view, tenant_payment_submission_create_view,
+    tenant_payment_submission_detail_view
+)
 from apps.payments.web_views import (
-    payments_list, record_payment, payment_detail
+    payments_list, record_payment, payment_detail, payment_submission_detail,
+    confirm_payment_submission, reject_payment_submission
 )
 from apps.notifications.web_views import notifications_list
-
-router = DefaultRouter()
-router.register(r'properties', PropertyViewSet, basename='property')
-router.register(r'units', UnitViewSet, basename='unit')
-router.register(r'tenants', TenantViewSet, basename='tenant')
-router.register(r'leases', LeaseViewSet, basename='lease')
-router.register(r'rent-schedules', RentScheduleViewSet, basename='rent-schedule')
-router.register(r'dashboard', DashboardViewSet, basename='dashboard')
-router.register(r'notifications', NotificationViewSet, basename='notification')
+from apps.notifications.web_views import resend_notification
 
 urlpatterns = [
     path('admin/', admin.site.urls),
@@ -62,21 +54,55 @@ urlpatterns = [
     path('app/payments/', payments_list, name='payments_list'),
     path('app/payments/record/<uuid:schedule_id>/', record_payment, name='record_payment'),
     path('app/payments/<uuid:payment_id>/', payment_detail, name='payment_detail'),
+    path(
+        'app/payments/submissions/<uuid:submission_id>/',
+        payment_submission_detail,
+        name='payment_submission_detail',
+    ),
+    path(
+        'app/payments/submissions/<uuid:submission_id>/confirm/',
+        confirm_payment_submission,
+        name='confirm_payment_submission',
+    ),
+    path(
+        'app/payments/submissions/<uuid:submission_id>/reject/',
+        reject_payment_submission,
+        name='reject_payment_submission',
+    ),
     
     # Web App - Notifications
     path('app/notifications/', notifications_list, name='notifications_list'),
+    path(
+        'app/notifications/<uuid:notification_id>/resend/',
+        resend_notification,
+        name='resend_notification',
+    ),
 
-    # Auth API
-    path('api/v1/auth/token/', TokenObtainPairView.as_view(), name='token_obtain_pair'),
-    path('api/v1/auth/token/refresh/', TokenRefreshView.as_view(), name='token_refresh'),
-    path('api/v1/auth/profile/', LandlordProfileView.as_view(), name='landlord_profile'),
+    # Tenant Portal
+    path('tenant/login/', tenant_login_view, name='tenant_portal_login'),
+    path('tenant/verify/', tenant_verify_view, name='tenant_portal_verify'),
+    path('tenant/access/<str:token>/', tenant_magic_link_view, name='tenant_magic_link'),
+    path('tenant/logout/', tenant_logout_view, name='tenant_portal_logout'),
+    path('tenant/', tenant_dashboard_view, name='tenant_portal_dashboard'),
+    path(
+        'tenant/payments/submit/',
+        tenant_payment_submission_create_view,
+        name='tenant_payment_submission_create',
+    ),
+    path(
+        'tenant/payments/submissions/<uuid:submission_id>/',
+        tenant_payment_submission_detail_view,
+        name='tenant_payment_submission_detail',
+    ),
+    path('tenant/complaints/new/', tenant_complaint_create_view, name='tenant_complaint_create'),
+    path('tenant/complaints/<uuid:complaint_id>/', tenant_complaint_detail_view, name='tenant_complaint_detail'),
 
-    # API
-    path('api/v1/', include(router.urls)),
-
-    # Docs
-    path('api/schema/', SpectacularAPIView.as_view(), name='schema'),
-    path('api/docs/', SpectacularSwaggerView.as_view(url_name='schema'), name='swagger-ui'),
+    # GraphQL API
+    path(
+        'graphql/',
+        AuthenticatedGraphQLView.as_view(graphiql=settings.DEBUG),
+        name='graphql',
+    ),
 ]
 
 # Debug toolbar (development only)
@@ -88,3 +114,5 @@ if settings.DEBUG:
         ] + urlpatterns
     except ImportError:
         pass
+
+    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

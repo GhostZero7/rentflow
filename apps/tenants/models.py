@@ -1,6 +1,7 @@
 from django.db import models
 from dateutil.relativedelta import relativedelta
 from core.models import BaseModel
+from .utils import normalize_phone_number
 
 
 class Tenant(BaseModel):
@@ -16,11 +17,13 @@ class Tenant(BaseModel):
     )
     full_name = models.CharField(max_length=200)
     phone_number = models.CharField(max_length=20)
+    normalized_phone_number = models.CharField(max_length=20, unique=True, editable=False)
     national_id = models.CharField(max_length=50, blank=True)
     email = models.EmailField(blank=True, null=True)
     emergency_contact_name = models.CharField(max_length=200, blank=True)
     emergency_contact_phone = models.CharField(max_length=20, blank=True)
     is_active = models.BooleanField(default=True)
+    phone_verified_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:
         db_table = 'tenants_tenant'
@@ -28,6 +31,10 @@ class Tenant(BaseModel):
 
     def __str__(self):
         return self.full_name
+
+    def save(self, *args, **kwargs):
+        self.normalized_phone_number = normalize_phone_number(self.phone_number)
+        super().save(*args, **kwargs)
 
     def get_active_lease(self):
         return self.leases.filter(status=Lease.Status.ACTIVE).first()
@@ -49,6 +56,17 @@ class Tenant(BaseModel):
         return Payment.objects.filter(
             rent_schedule__lease__tenant=self
         ).order_by('-payment_date')
+
+    def get_open_schedules(self):
+        from apps.payments.models import RentSchedule
+        return RentSchedule.objects.filter(
+            lease__tenant=self,
+            status__in=[
+                RentSchedule.Status.PENDING,
+                RentSchedule.Status.LATE,
+                RentSchedule.Status.PARTIALLY_PAID,
+            ],
+        ).select_related('lease__unit__property').order_by('due_date')
 
 
 class Lease(BaseModel):
@@ -122,6 +140,10 @@ class Lease(BaseModel):
             )[1]
             current_date = self.start_date.replace(day=min(self.payment_day, last_day))
 
+        # Never create a rent due date that falls before the lease actually starts.
+        if current_date < self.start_date:
+            current_date = current_date + relativedelta(months=1)
+
         for _ in range(months):
             _, created = RentSchedule.objects.get_or_create(
                 lease=self,
@@ -138,3 +160,67 @@ class Lease(BaseModel):
             current_date = current_date + relativedelta(months=1)
 
         return schedules_created
+
+
+class TenantLoginCode(BaseModel):
+    class Channel(models.TextChoices):
+        WHATSAPP = 'WHATSAPP', 'WhatsApp'
+        SMS = 'SMS', 'SMS'
+
+    tenant = models.ForeignKey(
+        Tenant,
+        on_delete=models.CASCADE,
+        related_name='login_codes'
+    )
+    code_hash = models.CharField(max_length=128)
+    expires_at = models.DateTimeField()
+    used_at = models.DateTimeField(null=True, blank=True)
+    delivery_channel = models.CharField(
+        max_length=20,
+        choices=Channel.choices,
+        default=Channel.WHATSAPP
+    )
+
+    class Meta:
+        db_table = 'tenants_logincode'
+        ordering = ['-created_at']
+
+    def is_active(self):
+        from django.utils import timezone
+        return self.used_at is None and self.expires_at >= timezone.now()
+
+
+class TenantComplaint(BaseModel):
+    class Status(models.TextChoices):
+        OPEN = 'OPEN', 'Open'
+        IN_PROGRESS = 'IN_PROGRESS', 'In Progress'
+        RESOLVED = 'RESOLVED', 'Resolved'
+
+    tenant = models.ForeignKey(
+        Tenant,
+        on_delete=models.CASCADE,
+        related_name='complaints'
+    )
+    lease = models.ForeignKey(
+        Lease,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='complaints'
+    )
+    title = models.CharField(max_length=200)
+    description = models.TextField()
+    image = models.ImageField(upload_to='tenant-complaints/', null=True, blank=True)
+    status = models.CharField(
+        max_length=20,
+        choices=Status.choices,
+        default=Status.OPEN
+    )
+    landlord_notes = models.TextField(blank=True)
+
+    class Meta:
+        db_table = 'tenants_complaint'
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f"{self.tenant.full_name}: {self.title}"

@@ -116,7 +116,7 @@ Write-Host "`n  2. Access the application:" -ForegroundColor White
 Write-Host "     Web App:  http://localhost:8000/app/" -ForegroundColor Cyan
 Write-Host "     Landing:  http://localhost:8000/" -ForegroundColor Cyan
 Write-Host "     Admin:    http://localhost:8000/admin/" -ForegroundColor Cyan
-Write-Host "     API Docs: http://localhost:8000/api/docs/" -ForegroundColor Cyan
+Write-Host "     GraphQL: http://localhost:8000/graphql/" -ForegroundColor Cyan
 
 Write-Host "`n  3. (Optional) Start Celery for notifications:" -ForegroundColor White
 Write-Host "     celery -A config worker --loglevel=info" -ForegroundColor Cyan

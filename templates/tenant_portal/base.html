@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Tenant Portal - RentFlow{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --forest: #193829;
+      --leaf: #2f6f52;
+      --sage: #dfeee5;
+      --cream: #faf6ef;
+      --ink: #121714;
+      --muted: #66756b;
+      --white: #ffffff;
+      --border: #dce8df;
+      --amber: #d88c00;
+      --red: #b42318;
+      --radius: 16px;
+    }
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: linear-gradient(180deg, #f4efe6 0%, #fbf9f4 45%, #f6fbf7 100%);
+      color: var(--ink);
+      line-height: 1.6;
+    }
+    .shell {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+      margin-bottom: 24px;
+      padding: 18px 22px;
+      background: rgba(255,255,255,0.86);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      backdrop-filter: blur(10px);
+    }
+    .brand {
+      font-family: 'DM Serif Display', serif;
+      color: var(--forest);
+      font-size: 1.4rem;
+      text-decoration: none;
+    }
+    .brand-sub {
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+    .nav {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .nav a, .button {
+      text-decoration: none;
+      color: var(--forest);
+      border: 1px solid var(--border);
+      background: var(--white);
+      padding: 10px 14px;
+      border-radius: 999px;
+      font-size: 0.92rem;
+      font-weight: 500;
+    }
+    .button-primary {
+      background: var(--forest);
+      color: var(--white);
+      border-color: var(--forest);
+    }
+    .messages { margin-bottom: 18px; }
+    .alert {
+      padding: 12px 16px;
+      border-radius: 12px;
+      margin-bottom: 10px;
+      border: 1px solid var(--border);
+      background: var(--white);
+      font-size: 0.95rem;
+    }
+    .alert-success { border-color: #9ad1ac; background: #eefaf1; color: #165c2e; }
+    .alert-error { border-color: #f2b0b0; background: #fff1f1; color: var(--red); }
+    .alert-info { border-color: #b8cbe7; background: #f2f7ff; color: #1f4c8f; }
+    .panel {
+      background: rgba(255,255,255,0.92);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: 0 14px 36px rgba(17, 24, 16, 0.05);
+    }
+    .section-title {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.35rem;
+      margin-bottom: 14px;
+      color: var(--forest);
+    }
+    @media (max-width: 720px) {
+      .topbar { flex-direction: column; align-items: flex-start; }
+    }
+  </style>
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+  <div class="shell">
+    <div class="topbar">
+      <div>
+        <a class="brand" href="{% url 'tenant_portal_dashboard' %}">RentFlow Tenant</a>
+        {% if tenant %}
+        <div class="brand-sub">{{ tenant.full_name }}{% if tenant.landlord.business_name %} · {{ tenant.landlord.business_name }}{% endif %}</div>
+        {% else %}
+        <div class="brand-sub">Track rent, receipts, and maintenance requests</div>
+        {% endif %}
+      </div>
+      {% if tenant %}
+      <div class="nav">
+        <a href="{% url 'tenant_portal_dashboard' %}">Dashboard</a>
+        <a href="{% url 'tenant_payment_submission_create' %}">Submit Payment</a>
+        <a class="button-primary" href="{% url 'tenant_complaint_create' %}">New Complaint</a>
+        <a href="{% url 'tenant_portal_logout' %}">Logout</a>
+      </div>
+      {% endif %}
+    </div>
+
+    {% if messages %}
+    <div class="messages">
+      {% for message in messages %}
+      <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    {% block content %}{% endblock %}
+  </div>
+</body>
+</html>

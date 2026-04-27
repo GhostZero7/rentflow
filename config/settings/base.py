@@ -28,7 +28,7 @@ THIRD_PARTY_APPS = [
     'corsheaders',
     'django_celery_beat',
     'django_celery_results',
-    'drf_spectacular',
+    'graphene_django',
 ]
 
 LOCAL_APPS = [
@@ -106,19 +106,6 @@ MEDIA_ROOT = BASE_DIR / 'media'
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 # ── Django REST Framework ──────────────────────────────────────────────────
-REST_FRAMEWORK = {
-    'DEFAULT_AUTHENTICATION_CLASSES': (
-        'rest_framework_simplejwt.authentication.JWTAuthentication',
-    ),
-    'DEFAULT_PERMISSION_CLASSES': (
-        'rest_framework.permissions.IsAuthenticated',
-    ),
-    'DEFAULT_SCHEMA_CLASS': 'drf_spectacular.openapi.AutoSchema',
-    'DEFAULT_PAGINATION_CLASS': 'core.pagination.StandardResultsPagination',
-    'PAGE_SIZE': 20,
-    'EXCEPTION_HANDLER': 'core.exceptions.custom_exception_handler',
-}
-
 # ── JWT ────────────────────────────────────────────────────────────────────
 from datetime import timedelta
 SIMPLE_JWT = {
@@ -144,10 +131,31 @@ SPECTACULAR_SETTINGS = {
     'SERVE_INCLUDE_SCHEMA': False,
 }
 
+GRAPHENE = {
+    'SCHEMA': 'config.graphql.schema.schema',
+}
+
 # ── Notification Providers ─────────────────────────────────────────────────
 NOTIFICATION_PROVIDER = config('NOTIFICATION_PROVIDER', default='stub')
 WHATSAPP_ACCESS_TOKEN = config('WHATSAPP_ACCESS_TOKEN', default='')
 WHATSAPP_PHONE_NUMBER_ID = config('WHATSAPP_PHONE_NUMBER_ID', default='')
+AT_API_KEY = config('AT_API_KEY', default='')
+AT_USERNAME = config('AT_USERNAME', default='')
+AT_SENDER_ID = config('AT_SENDER_ID', default='')
+EMAIL_BACKEND = config(
+    'EMAIL_BACKEND',
+    default='django.core.mail.backends.console.EmailBackend',
+)
+EMAIL_HOST = config('EMAIL_HOST', default='localhost')
+EMAIL_PORT = config('EMAIL_PORT', cast=int, default=25)
+EMAIL_HOST_USER = config('EMAIL_HOST_USER', default='')
+EMAIL_HOST_PASSWORD = config('EMAIL_HOST_PASSWORD', default='')
+EMAIL_USE_TLS = config('EMAIL_USE_TLS', cast=bool, default=False)
+EMAIL_USE_SSL = config('EMAIL_USE_SSL', cast=bool, default=False)
+DEFAULT_FROM_EMAIL = config(
+    'DEFAULT_FROM_EMAIL',
+    default='RentFlow <no-reply@rentflow.local>',
+)
 
 # ── Authentication ─────────────────────────────────────────────────────────
 LOGIN_URL = '/app/login/'

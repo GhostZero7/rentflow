@@ -32,6 +32,30 @@ class UnauthorizedAccessException(DomainException):
     pass
 
 
+class MobileMoneyParseException(DomainException):
+    pass
+
+
+class MobileMoneyMatchException(DomainException):
+    pass
+
+
+class DuplicateMobileMoneyTransactionException(DomainException):
+    pass
+
+
+class TenantPhoneConflictException(DomainException):
+    pass
+
+
+class TenantLoginException(DomainException):
+    pass
+
+
+class InvalidLeaseDateException(DomainException):
+    pass
+
+
 def custom_exception_handler(exc, context):
     """
     Maps domain exceptions to appropriate HTTP responses.
@@ -46,7 +70,13 @@ def custom_exception_handler(exc, context):
                         LeaseAlreadyActiveException,
                         InvalidPaymentAmountException,
                         RentScheduleAlreadyPaidException,
-                        TenantNotActiveException)):
+                        TenantNotActiveException,
+                        MobileMoneyParseException,
+                        MobileMoneyMatchException,
+                        DuplicateMobileMoneyTransactionException,
+                        TenantPhoneConflictException,
+                        TenantLoginException,
+                        InvalidLeaseDateException)):
         return Response({'error': str(exc)}, status=status.HTTP_400_BAD_REQUEST)
 
     if isinstance(exc, UnauthorizedAccessException):

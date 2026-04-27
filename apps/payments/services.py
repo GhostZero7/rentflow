@@ -1,7 +1,7 @@
 from django.db import transaction
 from django.utils import timezone
 from core.exceptions import UnauthorizedAccessException
-from .models import RentSchedule, Payment
+from .models import RentSchedule, Payment, PaymentSubmission
 
 
 class PaymentService:
@@ -58,6 +58,62 @@ class PaymentService:
 
         return payment
 
+    @transaction.atomic
+    def confirm_submission(self, landlord, submission_id: str, landlord_notes: str = ''):
+        submission = self._get_submission_for_landlord(landlord, submission_id)
+
+        if submission.status != PaymentSubmission.Status.PENDING:
+            raise UnauthorizedAccessException(
+                f"PaymentSubmission {submission_id} is not pending confirmation."
+            )
+
+        payment = self.record_payment(
+            landlord,
+            {
+                'rent_schedule_id': submission.suggested_rent_schedule_id,
+                'amount': submission.parsed_amount,
+                'payment_date': timezone.now().date(),
+                'payment_method': submission.payment_method,
+                'transaction_reference': submission.transaction_reference,
+                'notes': (
+                    landlord_notes.strip()
+                    or f"Confirmed from tenant-submitted message: {submission.raw_message[:160]}"
+                ),
+            },
+        )
+
+        submission.payment = payment
+        submission.status = PaymentSubmission.Status.CONFIRMED
+        submission.landlord_notes = landlord_notes
+        submission.confirmed_at = timezone.now()
+        submission.save(
+            update_fields=[
+                'payment',
+                'status',
+                'landlord_notes',
+                'confirmed_at',
+                'updated_at',
+            ]
+        )
+        return submission
+
+    @transaction.atomic
+    def reject_submission(self, landlord, submission_id: str, landlord_notes: str = ''):
+        submission = self._get_submission_for_landlord(landlord, submission_id)
+
+        if submission.status != PaymentSubmission.Status.PENDING:
+            raise UnauthorizedAccessException(
+                f"PaymentSubmission {submission_id} is not pending review."
+            )
+
+        submission.status = PaymentSubmission.Status.REJECTED
+        submission.landlord_notes = landlord_notes
+        submission.rejected_at = timezone.now()
+        submission.save(
+            update_fields=['status', 'landlord_notes', 'rejected_at', 'updated_at']
+        )
+        return submission
+
     @staticmethod
     def _get_schedule_for_landlord(landlord, schedule_id: str) -> RentSchedule:
         try:
@@ -68,6 +124,24 @@ class PaymentService:
         except RentSchedule.DoesNotExist:
             raise UnauthorizedAccessException(
                 f"RentSchedule {schedule_id} not found or access denied."
+            )
+
+    @staticmethod
+    def _get_submission_for_landlord(landlord, submission_id: str) -> PaymentSubmission:
+        try:
+            return PaymentSubmission.objects.select_for_update(
+                of=('self',)
+            ).select_related(
+                'tenant',
+                'suggested_rent_schedule',
+                'suggested_rent_schedule__lease__unit__property',
+            ).get(
+                id=submission_id,
+                tenant__landlord=landlord,
+            )
+        except PaymentSubmission.DoesNotExist:
+            raise UnauthorizedAccessException(
+                f"PaymentSubmission {submission_id} not found or access denied."
             )
 
 

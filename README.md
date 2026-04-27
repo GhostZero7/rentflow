@@ -1,6 +1,6 @@
 # 🏠 RentFlow — Mobile Money Property Management System
 
-A production-ready Django web application for African landlords managing rental properties
+A production-ready Django web application with a GraphQL API for African landlords managing rental properties
 where rent is paid via mobile money (MTN MoMo, Airtel Money, Zamtel).
 
 ---
@@ -60,7 +60,7 @@ python manage.py runserver
 - Web App: http://localhost:8000/app/
 - Landing Page: http://localhost:8000/
 - Admin Panel: http://localhost:8000/admin/
-- API Docs: http://localhost:8000/api/docs/
+- GraphQL Endpoint: http://localhost:8000/graphql/
 
 ### 5. Start Celery (optional, for notifications)
 
@@ -111,6 +111,7 @@ rentflow/
 │   │   ├── base.py
 │   │   ├── development.py
 │   │   └── production.py
+│   ├── graphql/             # GraphQL schema, types, mutations, tests
 │   ├── urls.py
 │   └── celery.py
 ├── core/                    # Shared base classes & utilities

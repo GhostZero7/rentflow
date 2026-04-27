@@ -6,9 +6,11 @@ from typing import Optional
 @dataclass
 class NotificationMessage:
     """Value object representing a message to be delivered."""
-    recipient_phone: str
     message_body: str
     notification_type: str
+    recipient_phone: str = ''
+    recipient_email: str = ''
+    subject: str = ''
     metadata: Optional[dict] = field(default_factory=dict)
 
 

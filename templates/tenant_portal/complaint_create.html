@@ -1,0 +1,60 @@
+{% extends 'tenant_portal/base.html' %}
+
+{% block title %}New Complaint - RentFlow{% endblock %}
+
+{% block extra_css %}
+<style>
+  .layout { display: grid; grid-template-columns: 0.7fr 1.3fr; gap: 18px; }
+  .helper { background: linear-gradient(145deg, #173626, #285e46); color: white; border-radius: 22px; padding: 24px; }
+  .helper h1 { font-family: 'DM Serif Display', serif; margin-bottom: 12px; }
+  .helper p, .helper li { color: rgba(255,255,255,0.82); }
+  .helper ul { margin-left: 18px; margin-top: 14px; }
+  .form-card { background: white; border: 1px solid var(--border); border-radius: 22px; padding: 24px; }
+  label { display: block; margin-bottom: 8px; font-size: 0.92rem; font-weight: 600; color: var(--forest); }
+  input, textarea { width: 100%; padding: 14px 16px; border: 1px solid var(--border); border-radius: 14px; font-size: 1rem; font-family: 'DM Sans', sans-serif; }
+  textarea { min-height: 180px; resize: vertical; }
+  .group { margin-bottom: 18px; }
+  .actions { display: flex; gap: 12px; flex-wrap: wrap; }
+  @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="layout">
+  <div class="helper">
+    <h1>Report an issue</h1>
+    <p>Use this form for repairs, safety concerns, utility problems, or anything in your unit that needs landlord attention.</p>
+    <ul>
+      <li>Give the issue a short title.</li>
+      <li>Explain what happened and when it started.</li>
+      <li>Attach a photo if it helps show the problem.</li>
+      <li>Your landlord will see the update status here.</li>
+    </ul>
+    {% if active_lease %}
+    <p style="margin-top: 18px;"><strong>Current unit:</strong> {{ active_lease.unit.property.name }} · {{ active_lease.unit.unit_number }}</p>
+    {% endif %}
+  </div>
+
+  <div class="form-card">
+    <form method="post" enctype="multipart/form-data">
+      {% csrf_token %}
+      <div class="group">
+        <label for="title">Complaint title</label>
+        <input id="title" name="title" type="text" required placeholder="Leaking kitchen tap">
+      </div>
+      <div class="group">
+        <label for="description">Describe the issue</label>
+        <textarea id="description" name="description" required placeholder="Please explain what is wrong, how urgent it is, and anything your landlord should know."></textarea>
+      </div>
+      <div class="group">
+        <label for="image">Attach a photo</label>
+        <input id="image" name="image" type="file" accept="image/*">
+      </div>
+      <div class="actions">
+        <button class="button button-primary" type="submit">Submit complaint</button>
+        <a class="button" href="{% url 'tenant_portal_dashboard' %}">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

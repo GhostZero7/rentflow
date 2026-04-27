@@ -1,0 +1,167 @@
+{% extends 'tenant_portal/base.html' %}
+
+{% block title %}Tenant Dashboard - RentFlow{% endblock %}
+
+{% block extra_css %}
+<style>
+  .hero { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 18px; margin-bottom: 22px; }
+  .hero-card { background: linear-gradient(135deg, #1a3d2b 0%, #2d6a4f 100%); color: white; border-radius: 22px; padding: 28px; }
+  .hero-card h1 { font-family: 'DM Serif Display', serif; font-size: 2rem; margin-bottom: 10px; }
+  .hero-card p { color: rgba(255,255,255,0.82); max-width: 42ch; }
+  .metric-card { background: #fff; border: 1px solid var(--border); border-radius: 22px; padding: 24px; }
+  .metric-label { color: var(--muted); font-size: 0.88rem; text-transform: uppercase; letter-spacing: 0.06em; }
+  .metric-value { margin-top: 10px; font-family: 'DM Serif Display', serif; font-size: 2rem; color: var(--forest); }
+  .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+  .row { display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--border); }
+  .row:last-child { border-bottom: none; }
+  .muted { color: var(--muted); }
+  .badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 600; }
+  .badge-open { background: #fff5dd; color: #8d5d00; }
+  .badge-progress { background: #e9f3ff; color: #1b5baf; }
+  .badge-resolved { background: #eefaf1; color: #1c6a38; }
+  .badge-paid { background: #eefaf1; color: #1c6a38; }
+  .badge-due { background: #fff5dd; color: #8d5d00; }
+  .badge-late { background: #fff1f1; color: #b42318; }
+  .empty { color: var(--muted); padding: 10px 0 0; }
+  @media (max-width: 900px) {
+    .hero, .grid { grid-template-columns: 1fr; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="hero">
+  <div class="hero-card">
+    <h1>Hello {{ tenant.full_name }}</h1>
+    {% if active_lease %}
+    <p>You are currently linked to {{ active_lease.unit.property.name }}, unit {{ active_lease.unit.unit_number }}. Use this portal to track rent, view receipts, and report maintenance issues with photos.</p>
+    {% else %}
+    <p>Your tenant account is active, but there is no current lease attached yet. You can still review past activity and contact your landlord with a complaint if needed.</p>
+    {% endif %}
+  </div>
+  <div class="metric-card">
+    <div class="metric-label">Outstanding balance</div>
+    <div class="metric-value">{{ currency }} {{ outstanding_balance|floatformat:2 }}</div>
+    <div style="margin-top: 12px;" class="muted">Verified login number: {{ tenant.normalized_phone_number }}</div>
+  </div>
+</div>
+
+<div class="grid">
+  <div class="panel">
+    <div class="section-title">Lease And Upcoming Rent</div>
+    {% if active_lease %}
+    <div class="row"><span class="muted">Property</span><strong>{{ active_lease.unit.property.name }}</strong></div>
+    <div class="row"><span class="muted">Unit</span><strong>{{ active_lease.unit.unit_number }}</strong></div>
+    <div class="row"><span class="muted">Monthly rent</span><strong>{{ currency }} {{ active_lease.rent_amount|floatformat:2 }}</strong></div>
+    <div class="row"><span class="muted">Payment day</span><strong>{{ active_lease.payment_day }}</strong></div>
+    {% else %}
+    <p class="empty">No active lease available yet.</p>
+    {% endif %}
+    <div style="margin-top: 20px;">
+      {% if open_schedules %}
+        {% for schedule in open_schedules %}
+        <div class="row">
+          <div>
+            <div><strong>{{ schedule.period_month }}/{{ schedule.period_year }}</strong></div>
+            <div class="muted">Due {{ schedule.due_date|date:"M d, Y" }}</div>
+          </div>
+          <div style="text-align: right;">
+            <div><strong>{{ currency }} {{ schedule.outstanding_balance|floatformat:2 }}</strong></div>
+            {% if schedule.status == 'LATE' %}
+            <span class="badge badge-late">Late</span>
+            {% else %}
+            <span class="badge badge-due">{{ schedule.get_status_display }}</span>
+            {% endif %}
+          </div>
+        </div>
+        {% endfor %}
+      {% else %}
+      <p class="empty">No open rent schedules right now.</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="section-title">Complaints And Maintenance</div>
+    <div style="margin-bottom: 14px;" class="muted">Raise an issue, attach a photo, and follow progress here.</div>
+    <a class="button button-primary" href="{% url 'tenant_complaint_create' %}" style="display:inline-block; margin-bottom: 18px;">Submit a complaint</a>
+    {% if complaints %}
+      {% for complaint in complaints %}
+      <div class="row">
+        <div>
+          <div><a href="{% url 'tenant_complaint_detail' complaint.id %}" style="color: var(--forest); font-weight: 700; text-decoration: none;">{{ complaint.title }}</a></div>
+          <div class="muted">{{ complaint.created_at|date:"M d, Y" }}</div>
+        </div>
+        <div>
+          {% if complaint.status == 'OPEN' %}
+          <span class="badge badge-due">Open</span>
+          {% elif complaint.status == 'IN_PROGRESS' %}
+          <span class="badge badge-progress">In progress</span>
+          {% else %}
+          <span class="badge badge-resolved">Resolved</span>
+          {% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    {% else %}
+    <p class="empty">No complaints submitted yet.</p>
+    {% endif %}
+  </div>
+
+  <div class="panel">
+    <div class="section-title">Recent Payments</div>
+    {% if payment_history %}
+      {% for payment in payment_history %}
+      <div class="row">
+        <div>
+          <div><strong>{{ payment.payment_date|date:"M d, Y" }}</strong></div>
+          <div class="muted">{{ payment.get_payment_method_display }}{% if payment.transaction_reference %} · {{ payment.transaction_reference }}{% endif %}</div>
+        </div>
+        <div style="text-align:right;">
+          <div><strong>{{ currency }} {{ payment.amount|floatformat:2 }}</strong></div>
+          <span class="badge badge-paid">{{ payment.rent_schedule.get_status_display }}</span>
+        </div>
+      </div>
+      {% endfor %}
+    {% else %}
+    <p class="empty">No recorded payments yet.</p>
+    {% endif %}
+  </div>
+
+  <div class="panel">
+    <div class="section-title">Pending Payment Confirmations</div>
+    <div style="margin-bottom: 14px;" class="muted">Paste your mobile money confirmation message here when you pay. Your landlord will review it before the rent is marked as received.</div>
+    <a class="button button-primary" href="{% url 'tenant_payment_submission_create' %}" style="display:inline-block; margin-bottom: 18px;">Submit payment confirmation</a>
+    {% if payment_submissions %}
+      {% for submission in payment_submissions %}
+      <div class="row">
+        <div>
+          <div><a href="{% url 'tenant_payment_submission_detail' submission.id %}" style="color: var(--forest); font-weight: 700; text-decoration: none;">{{ submission.transaction_reference }}</a></div>
+          <div class="muted">{{ submission.parsed_provider }} · {{ submission.created_at|date:"M d, Y" }}</div>
+        </div>
+        <div style="text-align:right;">
+          <div><strong>{{ currency }} {{ submission.parsed_amount|floatformat:2 }}</strong></div>
+          {% if submission.status == 'CONFIRMED' %}
+          <span class="badge badge-paid">Confirmed</span>
+          {% elif submission.status == 'REJECTED' %}
+          <span class="badge badge-late">Rejected</span>
+          {% else %}
+          <span class="badge badge-due">Pending</span>
+          {% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    {% else %}
+    <p class="empty">No payment confirmations submitted yet.</p>
+    {% endif %}
+  </div>
+
+  <div class="panel">
+    <div class="section-title">Account Summary</div>
+    <div class="row"><span class="muted">WhatsApp login</span><strong>{{ tenant.normalized_phone_number }}</strong></div>
+    <div class="row"><span class="muted">Phone verified</span><strong>{% if tenant.phone_verified_at %}Yes{% else %}Pending{% endif %}</strong></div>
+    <div class="row"><span class="muted">Landlord</span><strong>{{ tenant.landlord.business_name|default:tenant.landlord.user.get_full_name }}</strong></div>
+    <div class="row"><span class="muted">Portal access</span><strong>{% if tenant.is_active %}Active{% else %}Inactive{% endif %}</strong></div>
+  </div>
+</div>
+{% endblock %}

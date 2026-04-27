@@ -38,7 +38,7 @@ Then open your browser:
 | **Web App** | http://localhost:8000/app/ |
 | Landing Page | http://localhost:8000/ |
 | Admin Panel | http://localhost:8000/admin/ |
-| API Docs | http://localhost:8000/api/docs/ |
+| GraphQL | http://localhost:8000/graphql/ |
 
 ---
 
@@ -170,7 +170,7 @@ setup.bat
 
 - **Full Setup Guide**: See `SETUP.md`
 - **Documentation**: Check `/docs` folder
-- **API Reference**: http://localhost:8000/api/docs/
+- **GraphQL Endpoint**: http://localhost:8000/graphql/
 
 ---
 

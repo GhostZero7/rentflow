@@ -4,63 +4,48 @@
 
 {% block extra_css %}
 <style>
-  .table {
-    width: 100%;
-    border-collapse: collapse;
-  }
-  
-  .table th {
-    text-align: left;
-    font-size: 0.8rem;
-    font-weight: 600;
-    color: var(--ink-muted);
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    padding: 12px;
-    border-bottom: 2px solid var(--border);
-  }
-  
-  .table td {
-    padding: 16px 12px;
-    border-bottom: 1px solid var(--border);
-    font-size: 0.9rem;
-  }
-  
-  .status-badge {
-    display: inline-block;
-    padding: 4px 12px;
-    border-radius: 50px;
-    font-size: 0.75rem;
-    font-weight: 500;
-  }
-  
-  .status-sent {
-    background: #d8f3dc;
-    color: #1a6b2f;
-  }
-  
-  .status-pending {
-    background: #fff3cd;
-    color: #9a6c00;
-  }
-  
-  .status-failed {
-    background: #fde8e8;
-    color: #b91c1c;
-  }
-  
-  .empty-state {
-    text-align: center;
-    padding: 48px 24px;
-    color: var(--ink-muted);
-  }
+  .toolbar { display:flex; gap:12px; flex-wrap:wrap; margin-bottom: 20px; }
+  .stats { display:grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap:16px; margin-bottom: 24px; }
+  .stat { background: var(--white); border: 1px solid var(--border); border-radius: 12px; padding: 18px; }
+  .stat-label { font-size: 0.8rem; color: var(--ink-muted); text-transform: uppercase; letter-spacing: 0.05em; }
+  .stat-value { font-family: 'DM Serif Display', serif; font-size: 1.8rem; color: var(--ink); margin-top: 8px; }
+  .table { width: 100%; border-collapse: collapse; }
+  .table th { text-align: left; font-size: 0.8rem; font-weight: 600; color: var(--ink-muted); text-transform: uppercase; letter-spacing: 0.05em; padding: 12px; border-bottom: 2px solid var(--border); }
+  .table td { padding: 16px 12px; border-bottom: 1px solid var(--border); font-size: 0.9rem; vertical-align: top; }
+  .status-badge { display: inline-block; padding: 4px 12px; border-radius: 50px; font-size: 0.75rem; font-weight: 500; }
+  .status-sent { background: #d8f3dc; color: #1a6b2f; }
+  .status-pending { background: #fff3cd; color: #9a6c00; }
+  .status-failed { background: #fde8e8; color: #b91c1c; }
+  .meta { color: var(--ink-muted); font-size: 0.82rem; margin-top: 4px; }
+  .empty-state { text-align: center; padding: 48px 24px; color: var(--ink-muted); }
+  @media (max-width: 900px) { .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 </style>
 {% endblock %}
 
 {% block content %}
 <div class="page-header">
   <h1 class="page-title">Notifications</h1>
-  <p class="page-subtitle">Message delivery log</p>
+  <p class="page-subtitle">Delivery status, reminder triggers, and resend controls</p>
+</div>
+
+<div class="toolbar">
+  <form method="post">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="send_due_now">
+    <button type="submit" class="btn btn-primary">Send Due Reminders Now</button>
+  </form>
+  <form method="post">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="send_late_now">
+    <button type="submit" class="btn btn-secondary">Send Late Reminders Now</button>
+  </form>
+</div>
+
+<div class="stats">
+  <div class="stat"><div class="stat-label">Total</div><div class="stat-value">{{ stats.total }}</div></div>
+  <div class="stat"><div class="stat-label">Sent</div><div class="stat-value">{{ stats.sent }}</div></div>
+  <div class="stat"><div class="stat-label">Failed</div><div class="stat-value">{{ stats.failed }}</div></div>
+  <div class="stat"><div class="stat-label">Pending</div><div class="stat-value">{{ stats.pending }}</div></div>
 </div>
 
 <div class="card">
@@ -71,17 +56,31 @@
         <th>Date</th>
         <th>Recipient</th>
         <th>Type</th>
+        <th>Channel</th>
         <th>Message</th>
         <th>Status</th>
+        <th>Action</th>
       </tr>
     </thead>
     <tbody>
       {% for notification in notifications %}
       <tr>
         <td>{{ notification.created_at|date:"M d, Y H:i" }}</td>
-        <td>{{ notification.recipient_name }}<br><small style="color: var(--ink-muted);">{{ notification.recipient_phone }}</small></td>
+        <td>
+          {{ notification.tenant.full_name }}
+          <div class="meta">{{ notification.tenant.phone_number }}</div>
+        </td>
         <td>{{ notification.get_notification_type_display }}</td>
-        <td style="max-width: 300px;">{{ notification.message|truncatewords:15 }}</td>
+        <td>{{ notification.get_channel_display }}</td>
+        <td style="max-width: 320px;">
+          {{ notification.message|truncatewords:18 }}
+          {% if notification.provider_reference %}
+          <div class="meta">Ref: {{ notification.provider_reference }}</div>
+          {% endif %}
+          {% if notification.failure_reason %}
+          <div class="meta" style="color: var(--red);">Error: {{ notification.failure_reason|truncatewords:14 }}</div>
+          {% endif %}
+        </td>
         <td>
           {% if notification.status == 'SENT' %}
           <span class="status-badge status-sent">Sent</span>
@@ -91,15 +90,22 @@
           <span class="status-badge status-pending">Pending</span>
           {% endif %}
         </td>
+        <td>
+          {% if notification.status == 'FAILED' %}
+          <form method="post" action="{% url 'resend_notification' notification.id %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-secondary" style="padding: 6px 12px; font-size: 0.82rem;">Resend</button>
+          </form>
+          {% else %}
+          <span class="meta">No action</span>
+          {% endif %}
+        </td>
       </tr>
       {% endfor %}
     </tbody>
   </table>
   {% else %}
   <div class="empty-state">
-    <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="opacity: 0.3; margin-bottom: 16px;">
-      <path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 01-3.46 0"/>
-    </svg>
     <p>No notifications sent yet</p>
   </div>
   {% endif %}

@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+
+{% block title %}Payment Submission Review - RentFlow{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1 class="page-title">Review Tenant Payment Submission</h1>
+  <p class="page-subtitle">Confirm only after you have verified the money was actually received in your account.</p>
+</div>
+
+<div class="card" style="max-width: 960px;">
+  <div style="display:grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px;">
+    <div>
+      <p><strong>Tenant:</strong> {{ submission.tenant.full_name }}</p>
+      <p><strong>Reference:</strong> {{ submission.transaction_reference }}</p>
+      <p><strong>Provider:</strong> {{ submission.parsed_provider }}</p>
+      <p><strong>Amount:</strong> {{ currency }} {{ submission.parsed_amount|floatformat:2 }}</p>
+      <p><strong>Sender phone:</strong> {{ submission.parsed_sender_phone }}</p>
+      <p><strong>Status:</strong> {{ submission.get_status_display }}</p>
+    </div>
+    <div>
+      {% if submission.suggested_rent_schedule %}
+      <p><strong>Suggested schedule:</strong> {{ submission.suggested_rent_schedule.period_month }}/{{ submission.suggested_rent_schedule.period_year }}</p>
+      <p><strong>Property:</strong> {{ submission.suggested_rent_schedule.lease.unit.property.name }}</p>
+      <p><strong>Unit:</strong> {{ submission.suggested_rent_schedule.lease.unit.unit_number }}</p>
+      <p><strong>Due date:</strong> {{ submission.suggested_rent_schedule.due_date|date:"M d, Y" }}</p>
+      {% endif %}
+      {% if submission.payment %}
+      <p><strong>Recorded payment:</strong> <a href="{% url 'payment_detail' submission.payment.id %}">{{ submission.payment.id }}</a></p>
+      {% endif %}
+    </div>
+  </div>
+
+  <div style="margin-top: 20px;">
+    <div style="font-weight: 600; margin-bottom: 8px;">Submitted message</div>
+    <div style="padding:16px; border:1px solid var(--border); border-radius:12px; background:#f9fafb; white-space:pre-wrap;">{{ submission.raw_message }}</div>
+  </div>
+
+  {% if submission.screenshot %}
+  <div style="margin-top: 20px;">
+    <div style="font-weight: 600; margin-bottom: 8px;">Screenshot</div>
+    <img src="{{ submission.screenshot.url }}" alt="Payment screenshot" style="max-width:100%; border-radius:12px; border:1px solid var(--border);">
+  </div>
+  {% endif %}
+
+  {% if submission.status == 'PENDING' %}
+  <div style="margin-top: 24px; display:grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px;">
+    <form method="post" action="{% url 'confirm_payment_submission' submission.id %}">
+      {% csrf_token %}
+      <label for="confirm-notes" style="display:block; font-weight:600; margin-bottom:8px;">Confirmation notes</label>
+      <textarea id="confirm-notes" name="landlord_notes" rows="4" style="width:100%; border:1px solid var(--border); border-radius:12px; padding:12px; margin-bottom:12px;"></textarea>
+      <button type="submit" class="btn btn-primary" onclick="return confirm('Confirm this payment only if you have actually received the money.')">Confirm And Record Payment</button>
+    </form>
+
+    <form method="post" action="{% url 'reject_payment_submission' submission.id %}">
+      {% csrf_token %}
+      <label for="reject-notes" style="display:block; font-weight:600; margin-bottom:8px;">Rejection reason</label>
+      <textarea id="reject-notes" name="landlord_notes" rows="4" style="width:100%; border:1px solid var(--border); border-radius:12px; padding:12px; margin-bottom:12px;"></textarea>
+      <button type="submit" class="btn btn-secondary" style="color: var(--red);">Reject Submission</button>
+    </form>
+  </div>
+  {% elif submission.landlord_notes %}
+  <div style="margin-top: 20px;">
+    <div style="font-weight: 600; margin-bottom: 8px;">Landlord notes</div>
+    <div style="padding:16px; border:1px solid var(--border); border-radius:12px;">{{ submission.landlord_notes }}</div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

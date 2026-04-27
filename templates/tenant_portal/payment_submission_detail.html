@@ -1,0 +1,38 @@
+{% extends 'tenant_portal/base.html' %}
+
+{% block title %}Payment Confirmation - RentFlow{% endblock %}
+
+{% block extra_css %}
+<style>
+  .detail-row { display:flex; justify-content:space-between; gap:16px; padding:12px 0; border-bottom:1px solid var(--border); }
+  .detail-row:last-of-type { border-bottom:none; }
+  .muted { color: var(--muted); }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="panel" style="max-width: 780px; margin: 0 auto;">
+  <div class="section-title">Payment Confirmation Status</div>
+  <div class="detail-row"><span class="muted">Reference</span><strong>{{ submission.transaction_reference }}</strong></div>
+  <div class="detail-row"><span class="muted">Provider</span><strong>{{ submission.parsed_provider }}</strong></div>
+  <div class="detail-row"><span class="muted">Amount</span><strong>{{ currency }} {{ submission.parsed_amount|floatformat:2 }}</strong></div>
+  <div class="detail-row"><span class="muted">Sender phone</span><strong>{{ submission.parsed_sender_phone }}</strong></div>
+  <div class="detail-row"><span class="muted">Status</span><strong>{{ submission.get_status_display }}</strong></div>
+  {% if submission.suggested_rent_schedule %}
+  <div class="detail-row"><span class="muted">Suggested rent period</span><strong>{{ submission.suggested_rent_schedule.period_month }}/{{ submission.suggested_rent_schedule.period_year }}</strong></div>
+  {% endif %}
+  {% if submission.landlord_notes %}
+  <div class="detail-row"><span class="muted">Landlord notes</span><strong>{{ submission.landlord_notes }}</strong></div>
+  {% endif %}
+  <div style="margin-top: 18px;">
+    <div class="muted" style="margin-bottom:8px;">Submitted message</div>
+    <div style="padding:16px; border:1px solid var(--border); border-radius:14px; background: var(--white); white-space:pre-wrap;">{{ submission.raw_message }}</div>
+  </div>
+  {% if submission.screenshot %}
+  <div style="margin-top: 18px;">
+    <div class="muted" style="margin-bottom:8px;">Attached screenshot</div>
+    <img src="{{ submission.screenshot.url }}" alt="Payment screenshot" style="max-width:100%; border-radius:14px; border:1px solid var(--border);">
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

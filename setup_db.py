@@ -186,7 +186,7 @@ def main():
     print("     Web App:  http://localhost:8000/app/")
     print("     Landing:  http://localhost:8000/")
     print("     Admin:    http://localhost:8000/admin/")
-    print("     API Docs: http://localhost:8000/api/docs/")
+    print("     GraphQL: http://localhost:8000/graphql/")
     print("\n  3. (Optional) Start Celery for notifications:")
     print("     celery -A config worker --loglevel=info")
     print("     celery -A config beat --loglevel=info")
