@@ -24,8 +24,17 @@
 
 {% block content %}
 <div class="page-header">
-  <h1 class="page-title">Notifications</h1>
-  <p class="page-subtitle">Delivery status, reminder triggers, and resend controls</p>
+  <h1 class="page-title">Notifications & Reviews</h1>
+  <p class="page-subtitle">Delivery status, reminder triggers, and tenant payment confirmations</p>
+  {% if total_notification_count > 0 %}
+  <div style="margin-top: 12px; padding: 12px 16px; background: #fef3c7; border: 1px solid #f59e0b; border-radius: 8px; color: #92400e; font-size: 0.9rem;">
+    <strong>{{ total_notification_count }} items need attention:</strong> 
+    {{ unread_notifications_count }} unread notification{{ unread_notifications_count|pluralize }} 
+    {% if pending_submissions_count > 0 %}
+    and {{ pending_submissions_count }} pending payment review{{ pending_submissions_count|pluralize }}
+    {% endif %}
+  </div>
+  {% endif %}
 </div>
 
 <div class="toolbar">
@@ -42,13 +51,65 @@
 </div>
 
 <div class="stats">
-  <div class="stat"><div class="stat-label">Total</div><div class="stat-value">{{ stats.total }}</div></div>
+  <div class="stat"><div class="stat-label">Total Notifications</div><div class="stat-value">{{ stats.total_notifications }}</div></div>
   <div class="stat"><div class="stat-label">Sent</div><div class="stat-value">{{ stats.sent }}</div></div>
   <div class="stat"><div class="stat-label">Failed</div><div class="stat-value">{{ stats.failed }}</div></div>
-  <div class="stat"><div class="stat-label">Pending</div><div class="stat-value">{{ stats.pending }}</div></div>
+  <div class="stat"><div class="stat-label">Payment Reviews</div><div class="stat-value">{{ stats.total_submissions }}</div></div>
 </div>
 
+<!-- Payment Submissions Section -->
+{% if payment_submissions %}
+<div class="card" style="margin-bottom: 24px;">
+  <h2 style="font-family: 'DM Serif Display', serif; font-size: 1.4rem; margin-bottom: 18px; color: var(--red);">
+    🔔 Tenant Payment Confirmations Awaiting Review
+  </h2>
+  <table class="table">
+    <thead>
+      <tr>
+        <th>Date Submitted</th>
+        <th>Tenant</th>
+        <th>Transaction Ref</th>
+        <th>Amount</th>
+        <th>Provider</th>
+        <th>Suggested Period</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for submission in payment_submissions %}
+      <tr style="background: #fef3c7;">
+        <td>{{ submission.created_at|date:"M d, Y H:i" }}</td>
+        <td>
+          <strong>{{ submission.tenant.full_name }}</strong>
+          <div class="meta">{{ submission.tenant.phone_number }}</div>
+        </td>
+        <td>{{ submission.transaction_reference }}</td>
+        <td><strong>ZMW {{ submission.parsed_amount|floatformat:2 }}</strong></td>
+        <td>{{ submission.parsed_provider }}</td>
+        <td>
+          {% if submission.suggested_rent_schedule %}
+          {{ submission.suggested_rent_schedule.period_month }}/{{ submission.suggested_rent_schedule.period_year }}
+          <div class="meta">{{ submission.suggested_rent_schedule.lease.unit.property.name }} - {{ submission.suggested_rent_schedule.lease.unit.unit_number }}</div>
+          {% else %}
+          <span class="meta">Review needed</span>
+          {% endif %}
+        </td>
+        <td>
+          <a href="{% url 'payment_submission_detail' submission.id %}" class="btn btn-primary" style="padding: 6px 12px; font-size: 0.82rem;">
+            Review & Approve
+          </a>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+
 <div class="card">
+  <h2 style="font-family: 'DM Serif Display', serif; font-size: 1.4rem; margin-bottom: 18px;">
+    Sent Notifications History
+  </h2>
   {% if notifications %}
   <table class="table">
     <thead>
@@ -107,6 +168,7 @@
   {% else %}
   <div class="empty-state">
     <p>No notifications sent yet</p>
+    <p class="meta">Notifications will appear here when you send rent reminders to tenants</p>
   </div>
   {% endif %}
 </div>

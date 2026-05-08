@@ -94,6 +94,12 @@
 <div class="page-header">
   <h1 class="page-title">Rent Schedules</h1>
   <p class="page-subtitle">Track all rent payments and schedules</p>
+  {% if pending_submissions_count > 0 %}
+  <div style="margin-top: 12px; padding: 12px 16px; background: #fde8e8; border: 1px solid #f87171; border-radius: 8px; color: #b91c1c; font-size: 0.9rem;">
+    <strong>{{ pending_submissions_count }} payment confirmation{{ pending_submissions_count|pluralize }} need{{ pending_submissions_count|pluralize:"s," }} your review!</strong>
+    Tenants have submitted payment confirmations that require approval.
+  </div>
+  {% endif %}
 </div>
 
 <div class="filters">

@@ -4,11 +4,12 @@ from django.contrib import messages
 from .models import Notification
 from .services import NotificationService
 from .tasks import mark_overdue_and_notify_task, send_due_reminders_task
+from apps.payments.models import PaymentSubmission
 
 
 @login_required
 def notifications_list(request):
-    """List all notifications"""
+    """List all notifications and payment submissions needing attention"""
     landlord = request.user.landlord_profile
 
     if request.method == 'POST':
@@ -34,7 +35,7 @@ def notifications_list(request):
     # Get filter parameter
     status_filter = request.GET.get('status', '')
     
-    # Base query
+    # Base query for notifications
     notifications = Notification.objects.filter(
         tenant__landlord=landlord
     ).select_related('tenant', 'rent_schedule').order_by('-created_at')
@@ -43,20 +44,36 @@ def notifications_list(request):
     if status_filter:
         notifications = notifications.filter(status=status_filter)
     
-    # Stats
-    total = notifications.count()
+    # Get payment submissions that need attention
+    payment_submissions = PaymentSubmission.objects.filter(
+        tenant__landlord=landlord,
+        status=PaymentSubmission.Status.PENDING
+    ).select_related(
+        'tenant',
+        'suggested_rent_schedule',
+        'suggested_rent_schedule__lease__unit__property'
+    ).order_by('-created_at')
+    
+    # Stats for notifications
+    total_notifications = notifications.count()
     sent = notifications.filter(status=Notification.Status.SENT).count()
     failed = notifications.filter(status=Notification.Status.FAILED).count()
     pending = notifications.filter(status=Notification.Status.PENDING).count()
     
+    # Stats for payment submissions
+    total_submissions = payment_submissions.count()
+    
     context = {
-        'notifications': notifications[:100],  # Limit to 100
+        'notifications': notifications[:50],  # Limit to 50
+        'payment_submissions': payment_submissions[:20],  # Limit to 20
         'status_filter': status_filter,
         'stats': {
-            'total': total,
+            'total_notifications': total_notifications,
             'sent': sent,
             'failed': failed,
             'pending': pending,
+            'total_submissions': total_submissions,
+            'total_items': total_notifications + total_submissions,
         }
     }
     return render(request, 'notifications/list.html', context)

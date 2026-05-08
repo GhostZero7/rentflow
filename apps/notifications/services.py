@@ -20,6 +20,7 @@ def get_default_provider() -> AbstractNotificationProvider:
         return DjangoEmailProvider(
             from_email=getattr(settings, 'DEFAULT_FROM_EMAIL', ''),
         )
+    # Formspree provider removed — fall through to other providers
     if provider_name == 'whatsapp':
         from .providers.whatsapp_stub import WhatsAppBusinessCloudProvider
 

@@ -98,6 +98,23 @@
       height: 20px;
     }
     
+    .notification-badge {
+      position: absolute;
+      top: 8px;
+      right: 16px;
+      background: var(--red);
+      color: var(--white);
+      border-radius: 50%;
+      width: 18px;
+      height: 18px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+    }
+    
     /* Main Content */
     .main-content {
       padding: 32px 40px;
@@ -239,11 +256,14 @@
           Payments
         </a>
         
-        <a href="{% url 'notifications_list' %}" class="nav-item {% if 'notifications' in request.path %}active{% endif %}">
+        <a href="{% url 'notifications_list' %}" class="nav-item {% if 'notifications' in request.path %}active{% endif %}" style="position: relative;">
           <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 01-3.46 0"/>
           </svg>
           Notifications
+          {% if total_notification_count > 0 %}
+          <span class="notification-badge">{{ total_notification_count }}</span>
+          {% endif %}
         </a>
       </nav>
       

@@ -3,9 +3,10 @@ from django.contrib.auth.decorators import login_required
 from django.contrib.auth import login, logout, authenticate
 from django.contrib import messages
 from django.utils import timezone
-from apps.payments.models import Payment, RentSchedule
+from apps.payments.models import Payment, RentSchedule, PaymentSubmission
 from apps.properties.models import Property, Unit
 from apps.tenants.models import Lease
+from apps.notifications.models import Notification
 
 
 @login_required
