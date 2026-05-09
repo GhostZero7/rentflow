@@ -1,3 +1,4 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -35,59 +36,96 @@
       overflow-x: hidden;
     }
 
-    /* ── NAV ── */
-    nav {
-      position: fixed; top: 0; left: 0; right: 0;
+    /* ── MAIN CONTAINER ── */
+    .page-container {
+      max-width: 1400px;
+      margin: 0 auto;
+      background: var(--cream);
+      min-height: 100vh;
+      position: relative;
+    }
+
+    @media (min-width: 1600px) {
+      .page-container {
+        max-width: 1200px;
+        box-shadow: 0 0 60px rgba(26,61,43,0.08);
+        border-left: 1px solid var(--border);
+        border-right: 1px solid var(--border);
+      }
+      
+      body {
+        background: #f8f5f0;
+      }
+    }
+
+    /* ── FLOATING NAV PILL ── */
+    .nav-pill {
+      position: fixed; top: 24px; left: 50%; transform: translateX(-50%);
       z-index: 100;
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 20px 48px;
-      background: rgba(250,247,242,0.88);
+      display: flex; align-items: center; gap: 32px;
+      background: rgba(255,255,255,0.95);
       backdrop-filter: blur(16px);
-      border-bottom: 1px solid var(--border);
+      border: 1px solid var(--border);
+      border-radius: 50px;
+      padding: 12px 24px;
+      box-shadow: 0 8px 32px rgba(26,61,43,0.12);
+      transition: all 0.3s ease;
+    }
+
+    .nav-pill:hover {
+      box-shadow: 0 12px 40px rgba(26,61,43,0.16);
+      transform: translateX(-50%) translateY(-2px);
     }
 
     .logo {
-      display: flex; align-items: center; gap: 10px;
-      font-family: 'DM Serif Display', serif;
-      font-size: 1.35rem;
-      color: var(--green);
+      display: flex; align-items: center;
       text-decoration: none;
     }
 
     .logo-mark {
-      width: 32px; height: 32px;
-      background: var(--green);
-      border-radius: 8px;
+      width: 100px; height: 32px;
       display: flex; align-items: center; justify-content: center;
+      overflow: hidden;
     }
 
-    .logo-mark svg { width: 18px; height: 18px; }
+    .logo-mark img { width: 120px; height: 36px; object-fit: contain; }
 
-    nav ul {
+    .nav-pill ul {
       list-style: none;
-      display: flex; gap: 36px;
+      display: flex; gap: 24px;
+      margin: 0;
     }
 
-    nav ul a {
+    .nav-pill ul a {
       text-decoration: none;
       font-size: 0.9rem;
-      font-weight: 400;
+      font-weight: 500;
       color: var(--ink-muted);
       transition: color 0.2s;
+      padding: 8px 16px;
+      border-radius: 24px;
+      transition: all 0.2s;
     }
 
-    nav ul a:hover { color: var(--ink); }
+    .nav-pill ul a:hover { 
+      color: var(--green);
+      background: rgba(26,61,43,0.08);
+    }
 
     .nav-cta {
-      background: var(--green);
+      background: var(--green) !important;
       color: var(--white) !important;
-      padding: 10px 22px;
-      border-radius: 50px;
+      padding: 8px 20px !important;
+      border-radius: 24px !important;
       font-weight: 500 !important;
-      transition: background 0.2s !important;
+      transition: all 0.2s !important;
     }
 
-    .nav-cta:hover { background: var(--green-mid) !important; color: var(--white) !important; }
+    .nav-cta:hover { 
+      background: var(--green-mid) !important; 
+      color: var(--white) !important;
+      transform: translateY(-1px);
+    }
 
     /* ── HERO ── */
     .hero {
@@ -95,7 +133,7 @@
       display: flex; flex-direction: column;
       align-items: center; justify-content: center;
       text-align: center;
-      padding: 120px 24px 80px;
+      padding: 100px 24px 80px;
       position: relative;
     }
 
@@ -393,11 +431,17 @@
     .status-pending { background: #fff3cd; color: #9a6c00; }
     .status-late { background: #fde8e8; color: #b91c1c; }
 
-    /* ── FEATURES ── */
+    /* ── SECTIONS ── */
     .section {
       padding: 100px 48px;
-      max-width: 1100px;
-      margin: 0 auto;
+      max-width: none;
+      margin: 0;
+    }
+
+    @media (min-width: 1200px) {
+      .section {
+        padding: 100px 80px;
+      }
     }
 
     .section-label {
@@ -473,6 +517,12 @@
       gap: 40px;
     }
 
+    @media (min-width: 1200px) {
+      .momo-strip {
+        margin: 0 80px;
+      }
+    }
+
     .momo-strip h2 {
       font-family: 'DM Serif Display', serif;
       font-size: clamp(1.6rem, 3vw, 2.4rem);
@@ -537,6 +587,12 @@
       justify-content: space-between;
     }
 
+    @media (min-width: 1200px) {
+      footer {
+        padding: 36px 80px;
+      }
+    }
+
     footer p {
       font-size: 0.82rem;
       color: var(--ink-muted);
@@ -569,8 +625,11 @@
 
     /* ── RESPONSIVE ── */
     @media (max-width: 768px) {
-      nav { padding: 16px 20px; }
-      nav ul { display: none; }
+      .nav-pill { 
+        left: 20px; right: 20px; transform: none; 
+        flex-direction: column; gap: 16px; padding: 16px 20px;
+      }
+      .nav-pill ul { gap: 16px; }
       .section { padding: 64px 20px; }
       .features-grid { grid-template-columns: 1fr; gap: 16px; }
       .dashboard-body { grid-template-columns: 1fr; }
@@ -584,23 +643,20 @@
 </head>
 <body>
 
-  <!-- NAV -->
-  <nav>
+<div class="page-container">
+  <!-- FLOATING NAV PILL -->
+  <div class="nav-pill">
     <a href="#" class="logo">
       <div class="logo-mark">
-        <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round">
-          <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/>
-          <polyline points="9 22 9 12 15 12 15 22"/>
-        </svg>
+        <img src="{% static 'images/logo.png' %}" alt="RentFlow Logo">
       </div>
-      RentFlow
     </a>
     <ul>
       <li><a href="#features">Features</a></li>
       <li><a href="#pricing">Pricing</a></li>
       <li><a href="/app/login/" class="nav-cta">Login</a></li>
     </ul>
-  </nav>
+  </div>
 
   <!-- HERO -->
   <section class="hero">
@@ -921,13 +977,9 @@
   <!-- FOOTER -->
   <footer>
     <a href="#" class="logo" style="font-size:1.1rem">
-      <div class="logo-mark" style="width:26px;height:26px">
-        <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" style="width:14px;height:14px">
-          <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/>
-          <polyline points="9 22 9 12 15 12 15 22"/>
-        </svg>
+      <div class="logo-mark" style="width:100px;height:35px">
+        <img src="{% static 'images/logo.png' %}" alt="RentFlow Logo" style="width:140px;height:50px">
       </div>
-      RentFlow
     </a>
     <p>Built for African landlords. &copy; 2026 RentFlow.</p>
     <div style="display:flex;gap:24px">
@@ -951,5 +1003,6 @@
     document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
   </script>
 
+</div>
 </body>
 </html>
